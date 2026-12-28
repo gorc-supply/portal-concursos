@@ -1,0 +1,19 @@
+node_modules
+dist
+dev-dist
+.env
+.env.*
+!.env.example
+test-results
+playwright-report
+*.local
+# Dados pessoais nunca entram neste repositório
+dados/
+base/
+historico/
+redacoes/
+fontes/
+importados/
+_editais/
+*.pdf
+*.tsbuildinfo

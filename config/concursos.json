@@ -1,0 +1,276 @@
+{
+  "versao": 2,
+  "atualizado_em": "2026-12-28",
+  "observacao": "Arquivo editável sem mexer no código. Cada campo traz valor, fonte (chave em 'fontes') e verificado_em. Datas e horas no horário de Brasília (= America/Recife, UTC-3). Se um edital ou retificação mudar algo, corrija aqui.",
+  "fontes": {
+    "dpepb-pagina": { "titulo": "Página do concurso DPE-PB na FCC", "url": "https://www.concursosfcc.com.br/concursos/dpepb126/index.html" },
+    "dpepb-ed1": { "titulo": "DPE-PB Edital nº 01/2026 de Abertura (DOE-DPE/PB 18/09/2026)", "url": "https://www.concursosfcc.com.br/concursos/dpepb126/edital_de_abertura_dpepb_16_09_2026.pdf" },
+    "dpepb-r2": { "titulo": "DPE-PB Edital nº 02/2026 de Retificação (30/09/2026)", "url": "https://www.concursosfcc.com.br/concursos/dpepb126/edital_de_retificacao._n._2_v2.pdf" },
+    "dpepb-r3": { "titulo": "DPE-PB Edital nº 03/2026 de Retificação (15/10/2026)", "url": "https://www.concursosfcc.com.br/concursos/dpepb126/dpepb126_edital_3_de_retificacao.pdf" },
+    "dpepb-r4": { "titulo": "DPE-PB Edital nº 04/2026 de Retificação (27/11/2026)", "url": "https://www.concursosfcc.com.br/concursos/dpepb126/dpepb126_edital_4_de_retificacao_27_11_2026.pdf" },
+    "crcpe-pagina": { "titulo": "Página do concurso CRC-PE no Instituto Quadrix", "url": "https://quadrix.org.br/concurso/3074-conselho-regional-de-contabilidade-de-pernambuco-crc-pe" },
+    "crcpe-ed1c": { "titulo": "CRC-PE Edital nº 1 (07/12/2026), versão atualizada com as retificações", "url": "https://anexos-r2.selecao.net.br/uploads/861/concursos/3074/anexos/e3894c97-4ef4-47fd-bbbb-a7030e8e5405.pdf" },
+    "crcpe-ed2": { "titulo": "CRC-PE Edital nº 2 de Retificação (21/12/2026)", "url": "https://anexos-r2.selecao.net.br/uploads/861/concursos/3074/anexos/4cf993fc-0089-40f7-b50c-4d25e41c8298.pdf" },
+    "crcpe-cron": { "titulo": "CRC-PE Anexo I, Cronograma (datas prováveis)", "url": "https://anexos-r2.selecao.net.br/uploads/861/concursos/3074/anexos/eaf3e5f3-9e9f-44c9-b237-9262b6c472b2.pdf" },
+    "bcb-pagina": { "titulo": "Página do concurso Técnico do Banco Central na FGV", "url": "https://conhecimento.fgv.br/concursos/bcb26/tecnico" },
+    "bcb-ed2": { "titulo": "Banco Central Edital nº 2/2026, Técnico (DOU 28/12/2026)", "url": "https://conhecimento.fgv.br/sites/default/files/concursos/edital-tecnico_bcn-2026.pdf" },
+    "spec": { "titulo": "Super prompt (dado informado, sem conferência em fonte oficial)", "url": null }
+  },
+  "concursos": [
+    {
+      "id": "dpe-pb",
+      "sigla": "DPE-PB",
+      "orgao": "Defensoria Pública do Estado da Paraíba",
+      "banca": { "valor": "FCC", "fonte": "dpepb-ed1", "verificado_em": "2026-12-28" },
+      "cargo": { "valor": "Analista da Defensoria – Auditor Interno (código C03)", "fonte": "dpepb-ed1", "verificado_em": "2026-12-28" },
+      "salario": { "valor": 5197.50, "texto": "R$ 5.197,50 (vencimento inicial)", "fonte": "dpepb-r4", "verificado_em": "2026-12-28" },
+      "vagas": { "valor": "1 (ampla concorrência, sem reserva)", "fonte": "dpepb-ed1", "verificado_em": "2026-12-28" },
+      "taxa": { "valor": 123.00, "fonte": "dpepb-r4", "verificado_em": "2026-12-28" },
+      "inscricao_inicio": { "valor": "2026-12-02T10:00:00-03:00", "texto": "Reabertura: 10h de 02/12/2026", "fonte": "dpepb-pagina", "verificado_em": "2026-12-28" },
+      "inscricao_fim": { "valor": "2027-01-04T23:59:00-03:00", "texto": "até 23h59 de 04/01/2027 (horário de Brasília)", "fonte": "dpepb-pagina", "verificado_em": "2026-12-28" },
+      "pagamento_fim": { "valor": "2027-01-05T23:59:00-03:00", "texto": "último dia: 05/01/2027 (horário-limite do boleto não consta no edital)", "fonte": "dpepb-r4", "verificado_em": "2026-12-28" },
+      "isencao": { "inicio": "2026-12-02T10:00:00-03:00", "fim": "2026-12-03T23:59:00-03:00", "texto": "Reabertura do pedido de isenção: 02 e 03/12/2026 (encerrado)", "link": "https://www.concursosfcc.com.br/concursos/dpepb126/dpepb126_edital_4_de_retificacao_27_11_2026.pdf", "fonte": "dpepb-r4", "verificado_em": "2026-12-28" },
+      "prova_data": { "valor": "2027-02-28", "fonte": "dpepb-r4", "verificado_em": "2026-12-28" },
+      "prova_inicio": { "valor": null, "texto": "Turno da tarde. Horário exato sai no Edital de Convocação de 18/02/2027.", "inicio_estimado": "14:00", "fonte": "dpepb-r4", "verificado_em": "2026-12-28" },
+      "turno": { "valor": "tarde", "fonte": "dpepb-ed1", "verificado_em": "2026-12-28" },
+      "cidade": { "valor": "João Pessoa/PB (a FCC pode alocar em cidades próximas)", "fonte": "dpepb-ed1", "verificado_em": "2026-12-28" },
+      "duracao_min": { "valor": 240, "fonte": "dpepb-ed1", "verificado_em": "2026-12-28" },
+      "objetiva": {
+        "questoes": 60, "alternativas": 5, "desconto_por_erro": false,
+        "fonte": "dpepb-ed1", "verificado_em": "2026-12-28",
+        "blocos": [
+          { "id": "gerais", "nome": "Conhecimentos Gerais", "questoes": 20, "peso": 1,
+            "disciplinas": [
+              { "id": "portugues", "nome": "Língua Portuguesa", "questoes": 7, "estimativa": true, "base": ["portugues"] },
+              { "id": "legislacao_defensoria", "nome": "Legislação da Defensoria", "questoes": 7, "estimativa": true, "base": ["legislacao_defensoria"] },
+              { "id": "conhecimentos_juridicos", "nome": "Conhecimentos Jurídicos e Institucionais", "questoes": 6, "estimativa": true, "base": ["legislacao_defensoria", "direito_constitucional"] }
+            ] },
+          { "id": "especificos", "nome": "Conhecimentos Específicos", "questoes": 40, "peso": 2,
+            "disciplinas": [
+              { "id": "direito_constitucional", "nome": "Direito Constitucional", "questoes": 8, "estimativa": true, "base": ["direito_constitucional"] },
+              { "id": "direito_administrativo", "nome": "Direito Administrativo", "questoes": 8, "estimativa": true, "base": ["direito_administrativo", "etica_legislacao", "licitacoes_contratos"] },
+              { "id": "contabilidade_publica", "nome": "Contabilidade Pública", "questoes": 8, "estimativa": true, "base": ["contabilidade_publica"] },
+              { "id": "auditoria", "nome": "Auditoria Governamental", "questoes": 8, "estimativa": true, "base": ["auditoria"] },
+              { "id": "afo", "nome": "Administração Financeira e Orçamentária", "questoes": 8, "estimativa": true, "base": ["afo"] }
+            ] }
+        ]
+      },
+      "regra_nota": {
+        "tipo": "dpe",
+        "descricao": "Cada prova objetiva (Gerais e Específicos) vale de 0 a 10; nota das objetivas = média ponderada (Gerais peso 1, Específicos peso 2). Mínimo 6,00 na nota das objetivas (itens 13.1 a 13.3). A conversão acertos/20×10 e acertos/40×10 é a leitura da escala de 0 a 10; o edital não escreve a conta. Nota final = objetivas + redação (0 a 20) (item 15.1).",
+        "minimo_objetiva": 6.0, "minimo_texto": 6.0, "maximo_objetiva": 10, "maximo_texto": 10,
+        "fonte": "dpepb-ed1", "verificado_em": "2026-12-28"
+      },
+      "texto": {
+        "tipo": "Redação dissertativo-argumentativa sobre assunto de interesse geral, com texto(s) de apoio",
+        "linhas_min": 20, "linhas_max": 30, "nota_max": 10, "minimo": 6,
+        "zero_ate_linhas": 7,
+        "corrigidas": "25 da ampla concorrência + 3 PcD, 13 negros, 2 indígenas, 1 quilombola, 1 comunidades tradicionais e 1 trans, com empates na última posição",
+        "rubrica": "fcc-dpepb",
+        "fonte": "dpepb-r4", "verificado_em": "2026-12-28"
+      },
+      "caderno_publicado": { "valor": true, "texto": "As questões das provas objetivas e os gabaritos definitivos ficam no site da FCC durante a validade do concurso; o caderno impresso não é entregue (Edital 04/2026, itens 12.35 e 12.35.1). Gabarito e questões: a partir das 17h de 01/03/2027.", "link": "https://www.concursosfcc.com.br/concursos/dpepb126/index.html", "fonte": "dpepb-r4", "verificado_em": "2026-12-28" },
+      "prazo_recurso": { "valor": "Recurso contra o gabarito: 02 e 03/03/2027, só pelo site da FCC (2 dias úteis).", "fonte": "dpepb-r4", "verificado_em": "2026-12-28" },
+      "datas": [
+        { "data": "2027-02-18", "evento": "Edital de convocação (local e horário da prova)", "fonte": "dpepb-r4" },
+        { "data": "2027-03-01", "evento": "Gabarito preliminar e questões no site da FCC (a partir das 17h)", "tipo": "gabarito_preliminar", "fonte": "dpepb-ed1" },
+        { "data": "2027-03-02", "fim": "2027-03-03", "evento": "Recurso contra o gabarito", "tipo": "recurso", "fonte": "dpepb-r4" },
+        { "data": "2027-04-28", "evento": "Resultado das provas objetivas e discursiva", "tipo": "resultado", "fonte": "dpepb-r4" },
+        { "data": "2027-04-29", "fim": "2027-04-30", "evento": "Vista da folha de respostas", "fonte": "dpepb-r4" },
+        { "data": "2027-06-09", "evento": "Resultado definitivo das provas", "tipo": "resultado_definitivo", "fonte": "dpepb-r4" },
+        { "data": "2027-08-18", "evento": "Resultado final", "tipo": "resultado_final", "fonte": "dpepb-r4" }
+      ],
+      "alertas": [
+        "Horário de encerramento conferido na página da FCC: 23h59 de 04/01/2027 (horário de Brasília). O Edital 04/2026, de 27/11/2026, reabriu as inscrições; houve também as retificações 02/2026 e 03/2026."
+      ],
+      "links": { "banca": "https://www.concursosfcc.com.br/concursos/dpepb126/index.html", "inscricao": "https://www.concursosfcc.com.br/concursos/dpepb126/index.html" }
+    },
+    {
+      "id": "crc-pe",
+      "sigla": "CRC-PE",
+      "orgao": "Conselho Regional de Contabilidade de Pernambuco",
+      "banca": { "valor": "Quadrix", "fonte": "crcpe-ed1c", "verificado_em": "2026-12-28" },
+      "cargo": { "valor": "Analista Administrativo (código 400)", "fonte": "crcpe-ed1c", "verificado_em": "2026-12-28" },
+      "salario": { "valor": 4908.39, "texto": "R$ 4.908,39 + benefícios (VR/VA de R$ 42,00 por dia útil, plano de saúde, vale-transporte); regime CLT, 40h", "fonte": "crcpe-ed1c", "verificado_em": "2026-12-28" },
+      "vagas": { "valor": "1 imediata (ampla) + 49 de cadastro de reserva", "fonte": "crcpe-ed1c", "verificado_em": "2026-12-28" },
+      "taxa": { "valor": 75.00, "fonte": "crcpe-ed1c", "verificado_em": "2026-12-28" },
+      "inscricao_inicio": { "valor": "2026-12-08T10:00:00-03:00", "fonte": "crcpe-cron", "verificado_em": "2026-12-28" },
+      "inscricao_fim": { "valor": "2027-01-19T23:00:00-03:00", "texto": "até 23h de 19/01/2027", "fonte": "crcpe-cron", "verificado_em": "2026-12-28" },
+      "pagamento_fim": { "valor": "2027-01-20T23:59:00-03:00", "texto": "até 20/01/2027, só por boleto", "fonte": "crcpe-cron", "verificado_em": "2026-12-28" },
+      "isencao": { "inicio": "2026-12-08T10:00:00-03:00", "fim": "2026-12-09T18:00:00-03:00", "texto": "Pedido de isenção: 08 e 09/12/2026 (encerrado). Resultado definitivo em 04/01/2027.", "link": "https://quadrix.org.br/concurso/3074-conselho-regional-de-contabilidade-de-pernambuco-crc-pe", "fonte": "crcpe-cron", "verificado_em": "2026-12-28" },
+      "prova_data": { "valor": "2027-04-04", "fonte": "crcpe-cron", "verificado_em": "2026-12-28" },
+      "prova_inicio": { "valor": null, "texto": "Turno da manhã. Locais e horários saem em 30/03/2027.", "inicio_estimado": "08:00", "fonte": "crcpe-cron", "verificado_em": "2026-12-28" },
+      "turno": { "valor": "manhã", "fonte": "crcpe-ed1c", "verificado_em": "2026-12-28" },
+      "cidade": { "valor": "Recife/PE", "fonte": "crcpe-ed1c", "verificado_em": "2026-12-28" },
+      "duracao_min": { "valor": 240, "fonte": "crcpe-ed1c", "verificado_em": "2026-12-28" },
+      "objetiva": {
+        "questoes": 60, "alternativas": 5, "desconto_por_erro": false,
+        "fonte": "crcpe-ed1c", "verificado_em": "2026-12-28",
+        "blocos": [
+          { "id": "basicos", "nome": "Conhecimentos básicos", "questoes": 20, "peso": 1,
+            "disciplinas": [
+              { "id": "portugues", "nome": "Língua Portuguesa", "questoes": 7, "estimativa": true, "base": ["portugues"] },
+              { "id": "raciocinio_logico", "nome": "Raciocínio Lógico e Matemática", "questoes": 7, "estimativa": true, "base": ["raciocinio_logico"] },
+              { "id": "informatica", "nome": "Noções de Informática", "questoes": 6, "estimativa": true, "base": ["informatica"] }
+            ] },
+          { "id": "complementares", "nome": "Conhecimentos complementares", "questoes": 10, "peso": 1,
+            "disciplinas": [
+              { "id": "etica_legislacao", "nome": "Legislação e Ética na Administração Pública", "questoes": 10, "estimativa": false, "base": ["etica_legislacao"] }
+            ] },
+          { "id": "especificos", "nome": "Conhecimentos específicos", "questoes": 30, "peso": 1,
+            "disciplinas": [
+              { "id": "administracao_geral", "nome": "Administração, planejamento, processos e qualidade", "questoes": 10, "estimativa": true, "base": ["administracao_geral"] },
+              { "id": "controles", "nome": "Controles administrativos e atendimento à auditoria", "questoes": 5, "estimativa": true, "base": ["auditoria"] },
+              { "id": "gestao_documental", "nome": "Gestão documental e comunicação administrativa", "questoes": 5, "estimativa": true, "base": ["gestao_documental"] },
+              { "id": "licitacoes_contratos", "nome": "Licitações e contratos (Lei 14.133/2021)", "questoes": 5, "estimativa": true, "base": ["licitacoes_contratos"] },
+              { "id": "atendimento", "nome": "Atendimento ao usuário e apoio a reuniões", "questoes": 5, "estimativa": true, "base": ["atendimento"] }
+            ] }
+        ]
+      },
+      "regra_nota": {
+        "tipo": "pontos",
+        "descricao": "1,00 ponto por acerto, sem desconto por erro (item 11.4.2). Eliminado com menos de 30,00 pontos na objetiva, sem mínimo por bloco (item 11.4.4). Discursiva: [(CAC × 7,5) + (OT × 1,5) + (DLP × 1)] ÷ 3, cada critério de 0 a 3, mínimo 5,00 (itens 12.3.4.4 e 12.3.7, retificados pelo Edital nº 2 de 21/12/2026). Há avaliação de títulos de até 10 pontos.",
+        "minimo_objetiva": 30, "maximo_objetiva": 60, "minimo_texto": 5.0, "maximo_texto": 10,
+        "fonte": "crcpe-ed2", "verificado_em": "2026-12-28"
+      },
+      "texto": {
+        "tipo": "Texto dissertativo (discursiva) com comando técnico",
+        "linhas_min": 20, "linhas_max": 30, "nota_max": 10, "minimo": 5,
+        "zero_abaixo_do_minimo": true,
+        "corrigidas": "165 (33 em cada modalidade: AC, PcD, PN, PI e PQ), com empates",
+        "rubrica": "quadrix-crcpe",
+        "fonte": "crcpe-ed2", "verificado_em": "2026-12-28"
+      },
+      "caderno_publicado": { "valor": false, "texto": "O edital não prevê a publicação do caderno na internet. O candidato só leva o caderno se sair nos últimos 60 minutos (item 18.17).", "link": "https://quadrix.org.br/concurso/3074-conselho-regional-de-contabilidade-de-pernambuco-crc-pe", "fonte": "crcpe-ed1c", "verificado_em": "2026-12-28" },
+      "prazo_recurso": { "valor": "Recurso contra o gabarito preliminar: 06 e 07/04/2027, das 10h às 18h.", "fonte": "crcpe-cron", "verificado_em": "2026-12-28" },
+      "datas": [
+        { "data": "2027-03-30", "evento": "Locais e horários de prova", "fonte": "crcpe-cron" },
+        { "data": "2027-04-05", "evento": "Gabarito preliminar e padrão preliminar da discursiva", "tipo": "gabarito_preliminar", "fonte": "crcpe-cron" },
+        { "data": "2027-04-06", "fim": "2027-04-07", "evento": "Recurso contra o gabarito (10h às 18h)", "tipo": "recurso", "fonte": "crcpe-cron" },
+        { "data": "2027-04-28", "evento": "Gabarito definitivo e resultado preliminar da objetiva", "tipo": "gabarito_definitivo", "fonte": "crcpe-cron" },
+        { "data": "2027-05-07", "evento": "Resultado definitivo da objetiva", "tipo": "resultado", "fonte": "crcpe-cron" },
+        { "data": "2027-05-17", "evento": "Resultado preliminar da discursiva", "fonte": "crcpe-cron" },
+        { "data": "2027-05-24", "evento": "Resultado definitivo da discursiva", "tipo": "resultado_definitivo", "fonte": "crcpe-cron" }
+      ],
+      "alertas": [
+        "A retificação de 21/12/2026 mudou a fórmula da discursiva: agora [(CAC × 7,5) + (OT × 1,5) + (DLP × 1)] ÷ 3.",
+        "A ISO cobrada é a ABNT NBR ISO 9001:2026. Raciocínio Lógico inclui matemática financeira."
+      ],
+      "links": { "banca": "https://quadrix.org.br/concurso/3074-conselho-regional-de-contabilidade-de-pernambuco-crc-pe", "inscricao": "https://www.quadrix.org.br/login" }
+    },
+    {
+      "id": "bacen",
+      "sigla": "Banco Central",
+      "orgao": "Banco Central do Brasil",
+      "banca": { "valor": "FGV", "fonte": "bcb-ed2", "verificado_em": "2026-12-28" },
+      "cargo": { "valor": "Técnico do Banco Central do Brasil – Suporte Técnico Administrativo", "fonte": "bcb-ed2", "verificado_em": "2026-12-28" },
+      "salario": { "valor": 8300.00, "texto": "R$ 8.300,00 (remuneração inicial, 40h)", "fonte": "bcb-ed2", "verificado_em": "2026-12-28" },
+      "vagas": { "valor": "50 (31 ampla, 3 PcD, 13 pretos e pardos, 2 indígenas, 1 quilombola) + cadastro de reserva", "fonte": "bcb-ed2", "verificado_em": "2026-12-28" },
+      "taxa": { "valor": 70.00, "fonte": "bcb-ed2", "verificado_em": "2026-12-28" },
+      "inscricao_inicio": { "valor": "2027-01-04T16:00:00-03:00", "fonte": "bcb-ed2", "verificado_em": "2026-12-28" },
+      "inscricao_fim": { "valor": "2027-02-04T18:00:00-03:00", "texto": "das 16h de 04/01/2027 até as 18h de 04/02/2027", "fonte": "bcb-ed2", "verificado_em": "2026-12-28" },
+      "pagamento_fim": { "valor": "2027-02-05T23:59:00-03:00", "texto": "GRU até 05/02/2027 (reimpressão até 23h59)", "fonte": "bcb-ed2", "verificado_em": "2026-12-28" },
+      "isencao": { "inicio": "2027-01-04T16:00:00-03:00", "fim": "2027-01-06T18:00:00-03:00", "texto": "Pedido de isenção: das 16h de 04/01/2027 às 18h de 06/01/2027, no ato da inscrição (CadÚnico com renda per capita até meio salário mínimo, ou doador de medula óssea).", "link": "https://conhecimento.fgv.br/sites/default/files/concursos/edital-tecnico_bcn-2026.pdf", "fonte": "bcb-ed2", "verificado_em": "2026-12-28" },
+      "prova_data": { "valor": "2027-04-11", "texto": "data provável", "fonte": "bcb-ed2", "verificado_em": "2026-12-28" },
+      "prova_inicio": { "valor": "08:00", "texto": "das 8h às 13h30 (horário de Brasília); portões fecham às 7h30", "inicio_estimado": "08:00", "fonte": "bcb-ed2", "verificado_em": "2026-12-28" },
+      "turno": { "valor": "manhã", "fonte": "bcb-ed2", "verificado_em": "2026-12-28" },
+      "cidade": { "valor": "Recife/PE (provas em todas as capitais; a cidade é escolhida na inscrição)", "fonte": "bcb-ed2", "verificado_em": "2026-12-28" },
+      "duracao_min": { "valor": 330, "fonte": "bcb-ed2", "verificado_em": "2026-12-28" },
+      "objetiva": {
+        "questoes": 80, "alternativas": 5, "desconto_por_erro": false,
+        "fonte": "bcb-ed2", "verificado_em": "2026-12-28",
+        "blocos": [
+          { "id": "gerais", "nome": "Conhecimentos Gerais", "questoes": 30, "peso": 1,
+            "disciplinas": [
+              { "id": "portugues", "nome": "Língua Portuguesa", "questoes": 10, "estimativa": false, "base": ["portugues"] },
+              { "id": "raciocinio_logico", "nome": "Raciocínio Lógico Matemático", "questoes": 6, "estimativa": false, "base": ["raciocinio_logico"] },
+              { "id": "informatica", "nome": "Letramento em Tecnologia", "questoes": 10, "estimativa": false, "base": ["informatica"] },
+              { "id": "cidadania", "nome": "Cidadania", "questoes": 4, "estimativa": false, "base": ["etica_legislacao"] }
+            ] },
+          { "id": "especificos", "nome": "Conhecimentos Específicos", "questoes": 50, "peso": 1.2,
+            "disciplinas": [
+              { "id": "direito", "nome": "Noções de Direito Constitucional e Administrativo", "questoes": 10, "estimativa": false, "base": ["direito_constitucional", "direito_administrativo"] },
+              { "id": "gestao_publica", "nome": "Gestão Pública", "questoes": 8, "estimativa": false, "base": ["gestao_publica", "administracao_geral"] },
+              { "id": "gestao_pessoas", "nome": "Gestão de Pessoas", "questoes": 8, "estimativa": false, "base": ["gestao_pessoas"] },
+              { "id": "logistica_patrimonio", "nome": "Gestão Logística e Patrimonial", "questoes": 8, "estimativa": false, "base": ["logistica_patrimonio", "gestao_documental"] },
+              { "id": "orcamento_financas", "nome": "Gestão Orçamentária e Financeira", "questoes": 8, "estimativa": false, "base": ["afo", "contabilidade_publica", "licitacoes_contratos"] },
+              { "id": "seguranca_institucional", "nome": "Segurança Institucional", "questoes": 8, "estimativa": false, "base": ["seguranca_institucional"] }
+            ] }
+        ]
+      },
+      "regra_nota": {
+        "tipo": "pontos",
+        "descricao": "80 questões valendo 90 pontos: Gerais peso 1,0 (30 pontos) e Específicos peso 1,2 (60 pontos), sem desconto por erro (itens 10.1 a 10.3). Aprovado na objetiva quem acertar no mínimo 15 questões de Gerais e 25 de Específicos: são acertos, não pontos (item 10.11). Redação até 60 pontos, mínimo 30 (item 11.9).",
+        "minimo_acertos_bloco": { "gerais": 15, "especificos": 25 },
+        "maximo_objetiva": 90, "minimo_texto": 30, "maximo_texto": 60,
+        "fonte": "bcb-ed2", "verificado_em": "2026-12-28"
+      },
+      "texto": {
+        "tipo": "Redação dissertativo-argumentativa (tema ligado ao conteúdo do Anexo I)",
+        "linhas_min": 20, "linhas_max": 30, "nota_max": 60, "minimo": 30,
+        "corrigidas": "155 por modalidade (AC, PcD, pretos e pardos, indígenas, quilombolas), com empates e equalização de gênero (pode passar de 155)",
+        "rubrica": "fgv-bacen",
+        "fonte": "bcb-ed2", "verificado_em": "2026-12-28"
+      },
+      "caderno_publicado": { "valor": false, "texto": "O edital não prevê a divulgação do caderno de questões na internet; o candidato só leva o caderno nos últimos 30 minutos (item 12.8). O gabarito preliminar sai em conhecimento.fgv.br/concursos/bcb26, sem data no edital.", "link": "https://conhecimento.fgv.br/concursos/bcb26", "fonte": "bcb-ed2", "verificado_em": "2026-12-28" },
+      "prazo_recurso": { "valor": "2 dias úteis a partir do primeiro dia útil após a divulgação do gabarito preliminar (item 15.2). Data não consta no edital.", "fonte": "bcb-ed2", "verificado_em": "2026-12-28" },
+      "datas": [
+        { "data": "2027-04-05", "evento": "Locais de prova (a partir desta data)", "fonte": "bcb-ed2" }
+      ],
+      "alertas": [
+        "Lotação definida pelo Banco Central na nomeação, sem direito de escolha (item 3.8.1). Salvador/BA está entre as cidades possíveis (Anexo IV), ao lado de Recife/PE. Você não aceita trabalhar na Bahia: pese isso antes de pagar a inscrição.",
+        "O edital não tem cronograma de gabarito e resultados. Essas datas serão acrescentadas quando a FGV publicar."
+      ],
+      "links": { "banca": "https://conhecimento.fgv.br/concursos/bcb26/tecnico", "inscricao": "https://conhecimento.fgv.br/concursos/bcb26" }
+    }
+  ],
+  "disciplinas_base": [
+    { "id": "portugues", "nome": "Língua Portuguesa", "comum": true },
+    { "id": "raciocinio_logico", "nome": "Raciocínio Lógico e Matemática" },
+    { "id": "informatica", "nome": "Informática e Tecnologia" },
+    { "id": "etica_legislacao", "nome": "Ética e Legislação (improbidade, Lei 9.784, LAI, LGPD, 8.112)", "comum": true },
+    { "id": "legislacao_defensoria", "nome": "Legislação da Defensoria" },
+    { "id": "direito_constitucional", "nome": "Direito Constitucional" },
+    { "id": "direito_administrativo", "nome": "Direito Administrativo", "comum": true },
+    { "id": "licitacoes_contratos", "nome": "Licitações e Contratos (Lei 14.133)", "comum": true },
+    { "id": "contabilidade_publica", "nome": "Contabilidade Pública" },
+    { "id": "auditoria", "nome": "Auditoria e Controle" },
+    { "id": "afo", "nome": "AFO, Orçamento e LRF", "comum": true },
+    { "id": "administracao_geral", "nome": "Administração Geral, Processos e Qualidade" },
+    { "id": "gestao_publica", "nome": "Gestão Pública" },
+    { "id": "gestao_pessoas", "nome": "Gestão de Pessoas" },
+    { "id": "logistica_patrimonio", "nome": "Logística e Patrimônio" },
+    { "id": "gestao_documental", "nome": "Gestão Documental e Redação Oficial" },
+    { "id": "atendimento", "nome": "Atendimento ao Público" },
+    { "id": "seguranca_institucional", "nome": "Segurança Institucional" }
+  ],
+  "radar": [
+    { "concurso": "ALEPE, Analista", "salario": 27676.89, "situacao": "sem banca nem cronograma", "fonte": "spec", "verificado_em": null },
+    { "concurso": "TCE-PB, Auditor", "salario": 18866.56, "situacao": "comissão parada", "fonte": "spec", "verificado_em": null },
+    { "concurso": "TCE-AL, Analista de Contas", "salario": 11413.48, "situacao": "projeto de lei em votação", "fonte": "spec", "verificado_em": null },
+    { "concurso": "TJ-RN, Analista", "salario": 7409.19, "situacao": "só previsão orçamentária", "fonte": "spec", "verificado_em": null },
+    { "concurso": "ALPB, Analista", "salario": 6520.62, "situacao": "comissão formada", "fonte": "spec", "verificado_em": null },
+    { "concurso": "URB/EMLURB, Administrador", "salario": 6000.00, "situacao": "sem edital, banca IBFC", "fonte": "spec", "verificado_em": null },
+    { "concurso": "MPPE, Técnico", "salario": 4715.48, "situacao": "banca FGV, edital aguardado", "fonte": "spec", "verificado_em": null }
+  ],
+  "calendario_simulados": [
+    { "inicio": "2027-01-02", "fim": "2027-01-03", "concurso": "dpe-pb", "formato": "2h" },
+    { "inicio": "2027-01-09", "fim": "2027-01-10", "concurso": "dpe-pb", "formato": "3h" },
+    { "inicio": "2027-01-16", "fim": "2027-01-17", "concurso": "bacen", "formato": "2h" },
+    { "inicio": "2027-01-23", "fim": "2027-01-24", "concurso": "dpe-pb", "formato": "3h" },
+    { "inicio": "2027-01-30", "fim": "2027-01-31", "concurso": "bacen", "formato": "3h" },
+    { "inicio": "2027-02-06", "fim": "2027-02-07", "concurso": "dpe-pb", "formato": "completo" },
+    { "inicio": "2027-02-13", "fim": "2027-02-14", "concurso": "dpe-pb", "formato": "3h" },
+    { "inicio": "2027-02-20", "fim": "2027-02-21", "concurso": "dpe-pb", "formato": "completo" },
+    { "inicio": "2027-03-06", "fim": "2027-03-07", "concurso": "crc-pe", "formato": "3h" },
+    { "inicio": "2027-03-13", "fim": "2027-03-14", "concurso": "bacen", "formato": "completo" },
+    { "inicio": "2027-03-20", "fim": "2027-03-21", "concurso": "crc-pe", "formato": "completo" },
+    { "inicio": "2027-03-27", "fim": "2027-03-28", "concurso": "bacen", "formato": "completo" }
+  ],
+  "formatos_simulado": {
+    "dpe-pb": { "2h": { "questoes": 40, "minutos": 120, "texto": false }, "3h": { "questoes": 40, "minutos": 180, "texto": true }, "completo": { "questoes": 60, "minutos": 240, "texto": true } },
+    "crc-pe": { "2h": { "questoes": 40, "minutos": 120, "texto": false }, "3h": { "questoes": 40, "minutos": 180, "texto": true }, "completo": { "questoes": 60, "minutos": 240, "texto": true } },
+    "bacen": { "2h": { "questoes": 35, "minutos": 120, "texto": false }, "3h": { "questoes": 35, "minutos": 180, "texto": true }, "completo": { "questoes": 80, "minutos": 330, "texto": true } }
+  },
+  "metas_padrao": { "questoes_dia": 20, "alvo_interno_pct": 80, "peso_em_casa": 0.5, "caracteres_por_linha": 70, "redacoes_semana": 1 }
+}
