@@ -245,6 +245,8 @@ export interface ProvaEmCasa {
   simulado_id: string | null
   concluida_em: string | null
   fonte_url?: string | null
+  tipo_caderno?: string
+  tema?: TemaRedacao | null // proposta de redação do caderno real
 }
 
 export interface Meta { id: string; device: string; em: string; chave: string; valor: number | string }

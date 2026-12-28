@@ -7,7 +7,8 @@ import { formato, type FormatoSim } from './calendario'
 import { notaObjetiva, type AcertoBloco, type ResultadoObjetiva } from './nota'
 import { tempoProvaPorQuestao, taxa, type Taxa } from './estatistica'
 import { agoraISO, diaRecife, somarDias, uuid } from './tempo'
-import type { Avaliacao, Questao, Resposta, Simulado, SimuladoQuestao } from './tipos'
+import type { Avaliacao, ProvaEmCasa, Questao, Resposta, Simulado, SimuladoQuestao } from './tipos'
+import { mapaPadrao } from './resultado'
 
 export const MIN_AVALIACAO = 150 // dia 0: 60 questões em 2h30
 
@@ -32,6 +33,22 @@ export async function criarSimulado(concursoId: string, f: FormatoSim, apenas?: 
   sim.questoes.sort((a, b) => (ordemBloco.get(a.bloco!) ?? 0) - (ordemBloco.get(b.bloco!) ?? 0)).forEach((q, i) => (q.ordem = i + 1))
   await gravar('simulados', sim)
   return { sim, faltaram: plano.faltaram }
+}
+
+/** Prova em casa (seção 2.3): a prova real, na ordem do caderno, com a mesma duração e a redação junto. */
+export async function criarProvaEmCasa(pec: ProvaEmCasa, questoes: Questao[]): Promise<Simulado> {
+  const c = concurso(pec.concurso)
+  const mapa = mapaPadrao(c)
+  const agora = agoraISO()
+  const ordem = [...questoes].sort((a, b) => a.numero - b.numero)
+  const sim: Simulado = {
+    id: uuid(), device: await deviceId(), criado_em: agora, atualizado_em: agora, concurso: c.id, formato: 'prova_em_casa', inicio: agora,
+    duracao_min: c.duracao_min.valor, com_texto: true, repetidas: 0, desempate: 0, prova_casa_id: pec.id,
+    questoes: ordem.map((q, i) => ({ questao_id: q.id, ordem: i + 1, resposta: null, marcada: false, tempo_s: 0, trocas: [], repetida: false, bloco: mapa[q.numero]?.bloco, disciplina: mapa[q.numero]?.disciplina }))
+  }
+  await gravar('simulados', sim)
+  await gravar('provas_em_casa', { ...pec, simulado_id: sim.id, atualizado_em: agora })
+  return sim
 }
 
 /** Reserva as questões de uma avaliação (não aparecem no treino antes do uso). */
@@ -66,7 +83,8 @@ export async function entregar(s: Simulado, automatica = false): Promise<Simulad
   const em = agoraISO()
   const dia = diaRecife()
   const contexto = s.formato === 'avaliacao' ? 'avaliacao' : 'simulado'
-  for (const sq of s.questoes) {
+  // prova em casa: o resultado vai para "Meus resultados" (ResultadoReal), não para as estatísticas do treino
+  for (const sq of s.formato === 'prova_em_casa' ? [] : s.questoes) {
     const q = qs.get(sq.questao_id)
     if (!q || !sq.resposta) continue
     const anteriores = await db.respostas.where('questao_id').equals(q.id).count()

@@ -4,6 +4,7 @@ import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from './lib/db'
 import { conectado, sincronizar, baixarBase } from './lib/sync'
+import { congelarPrevisoes } from './lib/congelar'
 import { useKV } from './lib/estado'
 import { dataHoraBR } from './lib/tempo'
 import { Hoje } from './telas/Hoje'
@@ -16,28 +17,29 @@ import { SimuladoExec } from './telas/SimuladoExec'
 import { Avaliacoes } from './telas/Avaliacoes'
 import { Base } from './telas/Base'
 import { Caderno } from './telas/Caderno'
-// FASE2 import { RedacaoTela } from './telas/Redacao'
-// FASE2 import { Desempenho } from './telas/Desempenho'
-// FASE2 import { Resultados } from './telas/Resultados'
-// FASE2 import { CertoErrado } from './telas/CertoErrado'
+import { RedacaoTela } from './telas/Redacao'
+import { Desempenho } from './telas/Desempenho'
+import { Resultados } from './telas/Resultados'
+import { CertoErrado } from './telas/CertoErrado'
 
 interface ItemNav { para: string; nome: string; icone: string; celular?: boolean }
 const NAV: ItemNav[] = [
   { para: '/', nome: 'Hoje', icone: '◉', celular: true },
   { para: '/treinar', nome: 'Treinar', icone: '✎', celular: true },
   { para: '/simulado', nome: 'Simulado', icone: '⏱', celular: true },
-  // FASE2 { para: '/redacao', nome: 'Redação', icone: '¶', celular: true },
-  { para: '/concursos', nome: 'Concursos', icone: '▤', celular: true },  // FASE2: volta ao menu Mais
+  { para: '/redacao', nome: 'Redação', icone: '¶', celular: true },
+  { para: '/concursos', nome: 'Concursos', icone: '▤' },
   { para: '/caderno', nome: 'Caderno de erros', icone: '↻' },
-  // FASE2 { para: '/desempenho', nome: 'Desempenho', icone: '▥' },
-  // FASE2 { para: '/resultados', nome: 'Meus resultados', icone: '★' },
+  { para: '/desempenho', nome: 'Desempenho', icone: '▥' },
+  { para: '/resultados', nome: 'Meus resultados', icone: '★' },
   { para: '/avaliacoes', nome: 'Avaliações', icone: '◎' },
-  // FASE2 { para: '/certo-errado', nome: 'Certo ou errado', icone: '±' },
+  { para: '/certo-errado', nome: 'Certo ou errado', icone: '±' },
   { para: '/base', nome: 'Base', icone: '☰' },
   { para: '/conexao', nome: 'Conexão e backup', icone: '⇅' }
 ]
 
 function useSincronizacaoAutomatica() {
+  useEffect(() => { congelarPrevisoes().catch(() => {}) }, [])
   useEffect(() => {
     if (!conectado()) return
     let vivo = true
@@ -106,11 +108,11 @@ export function App() {
             <Route path="/simulado" element={<SimuladoTela />} />
             <Route path="/simulado/:id" element={<SimuladoExec />} />
             <Route path="/avaliacoes" element={<Avaliacoes />} />
-            {/* FASE2 <Route path="/redacao/*" element={<RedacaoTela />} /> */}
+            <Route path="/redacao/*" element={<RedacaoTela />} />
             <Route path="/caderno" element={<Caderno />} />
-            {/* FASE2 <Route path="/desempenho" element={<Desempenho />} /> */}
-            {/* FASE2 <Route path="/resultados/*" element={<Resultados />} /> */}
-            {/* FASE2 <Route path="/certo-errado" element={<CertoErrado />} /> */}
+            <Route path="/desempenho" element={<Desempenho />} />
+            <Route path="/resultados/*" element={<Resultados />} />
+            <Route path="/certo-errado" element={<CertoErrado />} />
             <Route path="/base" element={<Base />} />
             <Route path="/conexao" element={<Conexao />} />
             <Route path="*" element={<Hoje />} />

@@ -9,17 +9,20 @@ import { concursoMaisProximo, montarBloco } from '../lib/selecao'
 import { porDisciplina, primeiras, tempoAlvo } from '../lib/estatistica'
 import { provaAmanha } from '../lib/calendario'
 import { lerPref } from '../lib/prefs'
+import { reforcoDisciplinas } from '../lib/resultado'
 import { diaRecife } from '../lib/tempo'
 import { Sessao, OpcoesDoTreino, type ItemSessao } from '../componentes/Sessao'
 import { Alerta, Vazio } from '../componentes/ui'
 import type { ParticipacaoRegistro, Questao, Resposta } from '../lib/tipos'
 
 async function contexto() {
-  const [questoes, respostas, regs, ex, pesoEmCasa] = await Promise.all([
-    todasQuestoes(), db.respostas.toArray() as Promise<Resposta[]>, db.participacoes.toArray() as Promise<ParticipacaoRegistro[]>, exclusoesAtuais(), lerPref('peso_em_casa')
+  const [questoes, respostas, regs, ex, pesoEmCasa, resultados, previsoes] = await Promise.all([
+    todasQuestoes(), db.respostas.toArray() as Promise<Resposta[]>, db.participacoes.toArray() as Promise<ParticipacaoRegistro[]>, exclusoesAtuais(), lerPref('peso_em_casa'),
+    db.resultados_reais.toArray(), db.previsoes_congeladas.toArray()
   ])
+  const reforco = reforcoDisciplinas(resultados, previsoes)
   const estados = Object.fromEntries(CONFIG.concursos.map(c => [c.id, estadoParticipacao(regs, c.id)]))
-  return { questoes, respostas, estados, ex, pesoEmCasa }
+  return { questoes, respostas, estados, ex, pesoEmCasa, reforco }
 }
 
 async function bloco(jaNaSessao: Set<string>) {
@@ -28,7 +31,7 @@ async function bloco(jaNaSessao: Set<string>) {
   const vesp = provaAmanha(k.estados, hoje)
   const jaNoDia = new Set([...k.respostas.filter(r => r.dia === hoje).map(r => r.questao_id), ...jaNaSessao])
   const questoes = vesp ? k.questoes.filter(q => q.dificuldade <= 2 && q.serve_para.includes(vesp.id)) : k.questoes
-  const b = montarBloco({ questoes, respostas: k.respostas, estados: k.estados, ex: k.ex, hoje, jaNoDia, tamanho: vesp ? 15 : 20, pesoEmCasa: k.pesoEmCasa })
+  const b = montarBloco({ questoes, respostas: k.respostas, estados: k.estados, ex: k.ex, hoje, jaNoDia, tamanho: vesp ? 15 : 20, pesoEmCasa: k.pesoEmCasa, reforco: k.reforco })
   const itens: ItemSessao[] = b.itens.map(i => ({ questao: i.questao, repetida: i.repetida, revisao: i.motivo === 'revisao' }))
   return { itens, aviso: b.avisoEsgotou ? 'Acabaram as questões inéditas para o seu plano. As próximas são as vistas há mais tempo, marcadas como "repetida". A tela Base mostra onde falta questão.' : null, k, vesp }
 }

@@ -87,6 +87,7 @@ export interface ItemBloco { questao: Questao; motivo: 'prova_proxima' | 'ponto_
 export interface ParamsBloco {
   questoes: Questao[]; respostas: Resposta[]; estados: Record<string, EstadoParticipacao>
   ex: Exclusoes; hoje: string; jaNoDia?: Set<string>; tamanho?: number; semente?: number; agora?: Date; pesoEmCasa?: number
+  reforco?: string[] // disciplinas base que ficaram abaixo do previsto na prova real
 }
 
 /**
@@ -153,7 +154,8 @@ export function montarBloco(p: ParamsBloco): { itens: ItemBloco[]; avisoEsgotou:
     const ta = pd.get(a), tb = pd.get(b)
     const va = ta && ta.n >= MIN_RESPOSTAS ? ta.pct ?? 0 : 0.5 + (ta?.n ?? 0) / 1000
     const vb = tb && tb.n >= MIN_RESPOSTAS ? tb.pct ?? 0 : 0.5 + (tb?.n ?? 0) / 1000
-    return va - vb
+    const ra = p.reforco?.includes(a) ? -1 : 0, rb = p.reforco?.includes(b) ? -1 : 0
+    return ra - rb || va - vb
   }).slice(0, 3)
   let nf = 0
   for (let rodada = 0; nf < 5 && rodada < 5; rodada++) {

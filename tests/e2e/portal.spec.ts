@@ -66,7 +66,7 @@ test('telas legíveis em claro e escuro, sem rolagem horizontal', async ({ page,
   await conectar(page)
   for (const tema of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: tema })
-    for (const rota of ['', '#/concursos', '#/treinar', '#/treino', '#/simulado', '#/avaliacoes', '#/caderno', '#/base', '#/conexao']) {
+    for (const rota of ['', '#/concursos', '#/treinar', '#/treino', '#/simulado', '#/avaliacoes', '#/caderno', '#/base', '#/conexao', '#/redacao', '#/redacao?aba=temas', '#/redacao?aba=minhas', '#/redacao?aba=evolucao', '#/redacao/repertorio', '#/desempenho', '#/resultados', '#/resultados?concurso=crc-pe', '#/certo-errado']) {
       await page.goto('./' + rota)
       await page.reload()
       await expect(page.locator('main')).toBeVisible()
@@ -142,4 +142,90 @@ test('participação: só CRC-PE e Banco Central presenciais somam R$ 145', asyn
   const dpe = cartoes.filter({ has: page.getByRole('heading', { name: /^DPE-PB/ }) })
   await dpe.getByRole('button', { name: /farei em casa/ }).click()
   await expect(page.getByText('R$ 145,00').first()).toBeVisible()
+})
+
+test('redação: abre pelo menu, escreve, copia o pedido, lê a correção e mostra margem e fonte', async ({ page, context }) => {
+  const gh = new GitHubFalso(); await gh.instalar(context)
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await conectar(page)
+  await page.goto('./')
+  await page.getByRole('link', { name: /Redação/ }).first().click()
+  await expect(page.getByRole('heading', { name: 'Redação' })).toBeVisible()
+  await page.getByLabel('Tema').selectOption('tema-teste')
+  await page.getByRole('button', { name: /Começar/ }).click()
+  const texto = ['[TESTE] Primeiro parágrafo sintético sobre o tema.', '[TESTE] A lei existe, mas não é cumprida.', '[TESTE] Terceiro parágrafo sintético.', '[TESTE] Conclusão sintética.'].join('\n')
+  await page.getByPlaceholder(/Escreva aqui/).fill(texto)
+  await page.getByRole('button', { name: 'Terminei: corrigir' }).click()
+  await expect(page).toHaveURL(/#\/redacao\/r\//)
+  await page.getByRole('button', { name: 'Copiar para o Claude' }).click()
+  const pedido = await page.evaluate(() => navigator.clipboard.readText())
+  expect(pedido).toContain('FCC — DPE-PB')
+  expect(pedido).toContain('[rep-teste-a]')
+  const resposta = {
+    criterios: [{ id: 'recorte', nota: 1.5, descontos: [{ motivo: 'recorte amplo', trecho: 'Primeiro parágrafo' }] }, { id: 'interpretacao', nota: 1 }, { id: 'progressao', nota: 2 }, { id: 'vocabulario', nota: 0.8 }, { id: 'coesao', nota: 1.2 }, { id: 'morfossintaxe', nota: 0.5 }],
+    paragrafos: [{ n: 1, funcionou: 'f', enfraqueceu: 'e', versao_melhorada: 'v' }],
+    aqui_cabia: [
+      { paragrafo: 2, depois_de: 'A lei existe, mas não é cumprida', repertorio_id: 'rep-teste-a', por_que_agrega: 'agrega', como_encaixar: 'encaixe', tipo: 'parafrase' },
+      { paragrafo: 1, depois_de: 'Primeiro parágrafo sintético', repertorio_id: 'rep-teste-b', por_que_agrega: 'agrega', como_encaixar: 'encaixe', tipo: 'parafrase' },
+      { paragrafo: 3, depois_de: 'Terceiro parágrafo sintético', repertorio_id: 'Autor Inventado', por_que_agrega: 'x', como_encaixar: 'y' },
+      { paragrafo: 4, depois_de: 'Conclusão sintética', repertorio_id: 'rep-teste-c', por_que_agrega: 'agrega', como_encaixar: 'encaixe', tipo: 'parafrase' }
+    ],
+    argumentos_faltantes: [{ angulo: 'jurídico', como_entraria: 'c' }], erros_lingua: [], prioridades: ['p1', 'p2', 'p3'], exercicio: { paragrafo: 3, instrucao: 'reescreva' }
+  }
+  await page.getByPlaceholder('{ "criterios": [ … ] }').fill('```json\n' + JSON.stringify(resposta) + '\n```')
+  await page.getByRole('button', { name: 'Ler a correção' }).click()
+  await expect(page.getByText('nota estimada por IA')).toBeVisible()
+  await expect(page.getByText(/margem estimada ±0,5/)).toBeVisible()
+  await expect(page.getByText('7', { exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: '[TESTE] Fonte a' })).toBeVisible()
+  await expect(page.locator('blockquote')).toHaveCount(3) // a referência fora do banco conferido não aparece como sugestão…
+  await expect(page.locator('blockquote', { hasText: 'Autor Inventado' })).toHaveCount(0)
+  await expect(page.locator('details', { hasText: 'Autor Inventado' })).toHaveCount(1) // …só na lista de descartadas
+  await page.reload()
+  await expect(page.getByText('nota estimada por IA')).toBeVisible()
+  await semRolagemHorizontal(page)
+  // Meu repertório recebe as 3 referências e a evolução aparece
+  await page.goto('./#/redacao/repertorio')
+  await expect(page.getByText('[TESTE] Ideia sintética a')).toBeVisible()
+  await page.goto('./#/redacao?aba=minhas')
+  await expect(page.getByText('7/10')).toBeVisible()
+})
+
+test('lançar resultado: sequência, preliminar e definitivo guardados, recarrega igual', async ({ page, context }) => {
+  const gh = new GitHubFalso(); await gh.instalar(context)
+  await page.clock.setFixedTime(new Date('2027-04-10T12:00:00-03:00')) // depois da prova do CRC-PE
+  await conectar(page)
+  await page.goto('./#/resultados?concurso=crc-pe')
+  await page.getByPlaceholder(/respostas já lançadas|^$/).first().fill('A'.repeat(60))
+  await page.getByRole('button', { name: 'Usar esta sequência' }).click()
+  await page.getByLabel('Gabarito preliminar').fill('A'.repeat(60))
+  await page.getByRole('button', { name: 'Usar o preliminar' }).click()
+  await page.getByLabel('Gabarito definitivo').fill('X' + 'B'.repeat(59))
+  await page.getByRole('button', { name: 'Usar o definitivo' }).click()
+  await expect(page.getByText('As duas notas ficam guardadas')).toBeVisible()
+  await page.getByRole('button', { name: 'Salvar' }).click()
+  await expect(page.getByRole('button', { name: '✓ Salvo' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Cruzamento' })).toBeVisible()
+  await expect(page.getByText('As duas notas ficam guardadas')).toBeVisible()
+  await semRolagemHorizontal(page)
+  await page.goto('./#/desempenho')
+  await expect(page.getByText('1. Acerto por semana')).toBeVisible()
+  await semRolagemHorizontal(page)
+})
+
+test('certo ou errado: treino extra com C e E, fora do mínimo do dia', async ({ page, context }) => {
+  const gh = new GitHubFalso(); await gh.instalar(context)
+  await conectar(page)
+  await page.goto('./#/certo-errado')
+  await expect(page.getByText(/5 itens validados/)).toBeVisible()
+  await page.getByRole('button', { name: 'Começar 20 itens' }).click()
+  const alts = page.getByRole('list', { name: 'Alternativas' })
+  await expect(alts.getByText('Certo')).toBeVisible()
+  await expect(alts.getByText('C', { exact: true })).toBeVisible()
+  await alts.getByRole('button').filter({ hasText: 'Certo' }).click()
+  await page.getByRole('button', { name: 'Responder' }).click()
+  await expect(page.getByText(/Explicação sintética do item/)).toBeVisible()
+  await page.goto('./')
+  await expect(page.getByText('Questões hoje: 0')).toBeVisible()
 })

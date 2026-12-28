@@ -40,7 +40,7 @@ export function classificar(t: Taxa, alvo = 0.7): Classe {
 /** Respostas por dia (todas as contextos contam, inclusive simulado). */
 export function contagemPorDia(rs: Resposta[]): Map<string, number> {
   const m = new Map<string, number>()
-  for (const r of rs) if (r.contexto !== 'repertorio') m.set(r.dia, (m.get(r.dia) ?? 0) + 1)
+  for (const r of rs) if (r.contexto !== 'repertorio' && r.contexto !== 'certo_errado') m.set(r.dia, (m.get(r.dia) ?? 0) + 1)
   return m
 }
 

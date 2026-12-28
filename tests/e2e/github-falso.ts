@@ -32,9 +32,13 @@ export class GitHubFalso {
   arquivos = new Map<string, string>()
   constructor() {
     const qs = questoesSinteticas()
+    for (let i = 0; i < 5; i++) qs.push({ ...qs[i], id: `teste-ce-${i}`, formato: 'certo_errado', embaralhavel: false, enunciado: `[TESTE] Item sintético Certo/Errado ${i}.`,
+      alternativas: { C: 'Certo', E: 'Errado' }, gabarito: i % 2 ? 'E' : 'C', explicacao: { correta: `[TESTE] Explicação sintética do item ${i}.`, por_alternativa: {}, base_legal: [] } })
     this.put('base/questoes-TESTE.json', JSON.stringify(qs))
     this.put('base/textos_apoio-TESTE.json', JSON.stringify([{ id: 'teste-texto1', texto: '[TESTE] Texto de apoio sintético.' }]))
     this.put('base/indice.json', JSON.stringify({ bancas: { TESTE: { arquivo: 'questoes-TESTE.json', textos: 'textos_apoio-TESTE.json', questoes: qs.length } }, contagem: { validada: qs.length } }))
+    this.put('base/repertorios.json', JSON.stringify(['a', 'b', 'c', 'd'].map(x => ({ id: 'rep-teste-' + x, area: 'filosofia', autor: '[TESTE] Autor ' + x, obra: 'Obra ' + x, ideia: '[TESTE] Ideia sintética ' + x, tipo: 'parafrase', citacao: null, capitulo: null, temas: ['teste'], fonte_url: 'https://exemplo.invalid/' + x, fonte_descricao: '[TESTE] Fonte ' + x, conferido_em: '2026-12-28', protegida: false }))))
+    this.put('base/calibracao.json', JSON.stringify([{ rubrica: 'enem', n: 10, diferenca_media_absoluta: 50, percentual_da_nota_max: 5, feita_em: '2026-12-28' }]))
     this.put('base/temas.json', JSON.stringify([{ id: 'tema-teste', banca: 'FCC', origem: 'inspirado', titulo: '[TESTE] Tema sintético', proposta: '[TESTE] Proposta sintética.', assunto: 'teste' }]))
   }
   put(caminho: string, texto: string) { this.arquivos.set(caminho, texto) }

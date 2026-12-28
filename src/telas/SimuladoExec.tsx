@@ -9,7 +9,7 @@ import { entregar, resultado, responderQuestao, restanteMs } from '../lib/simula
 import { notaFinal } from '../lib/nota'
 import { sincronizar } from '../lib/sync'
 import { agoraISO, formatarTempo, dataHoraBR } from '../lib/tempo'
-import { LETRAS, type Letra, type Questao, type Simulado } from '../lib/tipos'
+import { LETRAS, type Letra, type ProvaEmCasa, type Questao, type Simulado } from '../lib/tipos'
 import { Alerta, Cartao, Situacao, pct } from '../componentes/ui'
 import { QuestaoRevisao } from '../componentes/QuestaoRevisao'
 import { EditorRedacao } from '../componentes/EditorRedacao'
@@ -22,6 +22,7 @@ function nomeSim(s: Simulado) {
 
 function Prova({ s: s0, qs }: { s: Simulado; qs: Map<string, Questao> }) {
   const [s, setS] = useState(s0)
+  const pec = useLiveQuery(async () => (s0.prova_casa_id ? ((await db.provas_em_casa.get(s0.prova_casa_id)) ?? null) : null), [s0.prova_casa_id]) as ProvaEmCasa | null | undefined
   const [idx, setIdx] = useState(0)
   const [aba, setAba] = useState<'questao' | 'folha' | 'texto'>('questao')
   const [agora, setAgora] = useState(Date.now())
@@ -160,7 +161,7 @@ function Prova({ s: s0, qs }: { s: Simulado; qs: Map<string, Questao> }) {
         </Cartao>
       )}
 
-      {aba === 'texto' && s.com_texto && <EditorRedacao simulado={s} banca={CONFIG.concursos.find(c => c.id === s.concurso)?.banca.valor ?? ''} concursoId={s.concurso} />}
+      {aba === 'texto' && s.com_texto && (!s.prova_casa_id || pec !== undefined) && <EditorRedacao simulado={s} banca={CONFIG.concursos.find(c => c.id === s.concurso)?.banca.valor ?? ''} concursoId={s.concurso} tema={pec?.tema ?? null} />}
     </div>
   )
 }
@@ -195,7 +196,7 @@ function Resultado({ s, qs }: { s: Simulado; qs: Map<string, Questao> }) {
             </table>
             {s.com_texto && (
               <p className="mt-3">{cor ? <>Texto: {cor.total.toLocaleString('pt-BR')} de {cor.max} (nota estimada por IA). {final?.valor != null && <>Total: <strong>{final.valor.toLocaleString('pt-BR')}</strong> ({final.descricao}).</>}</>
-                : red ? <>Texto ainda sem correção.{/* FASE2 <Link to={`/redacao/minhas?id=${red.id}`}>Corrigir a redação</Link> */}</> : 'O texto não foi escrito.'}</p>
+                : red ? <>Texto ainda sem correção. <Link to={`/redacao/r/${red.id}`}>Corrigir a redação</Link></> : 'O texto não foi escrito.'}</p>
             )}
           </>
         ) : <p className="text-2xl font-bold">{r.acertos} de {r.total} ({pct(r.acertos / Math.max(1, r.total))})</p>}

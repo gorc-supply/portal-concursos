@@ -4,7 +4,8 @@ import { Link } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { CONFIG, inicioProva } from '../lib/config'
 import { db } from '../lib/db'
-import { useAvaliacoes, useParticipacoes, useRespostas, useSimulados, useRedacoes } from '../lib/estado'
+import { useAvaliacoes, useParticipacoes, useRespostas, useSimulados, useRedacoes, useCorrecoes } from '../lib/estado'
+import { meuRepertorio, paraRevisarHoje } from '../lib/repertorio'
 import { alertasPrazo, perguntarEmCasa } from '../lib/participacao'
 import { calendarioAtual, proximoSimulado, provaAmanha } from '../lib/calendario'
 import { contagemPorDia, sequencia, semanaDe } from '../lib/estatistica'
@@ -14,7 +15,7 @@ import { conectado } from '../lib/sync'
 import { contagem, dataBR, dataHoraBR, diaRecife } from '../lib/tempo'
 import { usePrefs } from '../lib/prefs'
 import { Alerta, Barra, Cartao } from '../componentes/ui'
-import type { MudancaCalendario } from '../lib/tipos'
+import type { MudancaCalendario, Repertorio } from '../lib/tipos'
 
 const FORMATO_NOME: Record<string, string> = { '2h': '2h', '3h': '3h', completo: 'completo' }
 
@@ -24,6 +25,8 @@ export function Hoje() {
   const simulados = useSimulados()
   const avaliacoes = useAvaliacoes()
   const redacoes = useRedacoes()
+  const correcoes = useCorrecoes()
+  const repertorio = (useLiveQuery(() => db.repertorios.toArray(), [], []) ?? []) as Repertorio[]
   const prefs = usePrefs()
   const nQuestoes = useLiveQuery(() => db.questoes.count(), [], 0)
   const mudancas = (useLiveQuery(() => db.calendario.toArray(), [], []) ?? []) as MudancaCalendario[]
@@ -41,7 +44,8 @@ export function Hoje() {
   const vesp = provaAmanha(estados, hoje)
   const simAberto = simulados.find(s => !s.entregue_em)
   const diag = avaliacoes.find(a => a.indice === 0)
-  const redacoesSemana = redacoes.filter(r => r.criado_em && diaRecife(r.criado_em) >= semanaDe(hoje)).length
+  const redacoesSemana = redacoes.filter(r => r.status !== 'rascunho' && r.criado_em && diaRecife(r.criado_em) >= semanaDe(hoje)).length
+  const repertorioHoje = useMemo(() => paraRevisarHoje(meuRepertorio(repertorio, correcoes, redacoes, respostas), hoje).length, [repertorio, correcoes, redacoes, respostas, hoje])
 
   // próximo prazo (inscrição/pagamento) e próxima prova, só do que está no plano
   const ativos = CONFIG.concursos.filter(c => estados[c.id]?.opcao !== 'nao_vou')
@@ -99,13 +103,14 @@ export function Hoje() {
         <Barra valor={feitasHoje} max={prefs.questoes_dia} rotulo="Questões de hoje" />
         <div className="grid gap-2 mt-4">
           <Link to="/treino" className="btn-primario no-underline text-lg min-h-14">{feitasHoje > 0 ? 'Continuar as questões de hoje' : 'Começar as questões de hoje'}</Link>
-          {/* FASE2 <Link to="/redacao" className="btn-secundario no-underline">Fazer redação</Link> */}
+          <Link to="/redacao" className="btn-secundario no-underline">Fazer redação</Link>
         </div>
         <div className="grid grid-cols-3 gap-2 mt-4 text-center">
           <div><div className="text-xl font-bold">{seq}</div><div className="sutil">{seq === 1 ? 'dia seguido' : 'dias seguidos'}</div></div>
           <div><div className="text-xl font-bold">{revisoesHoje}</div><div className="sutil">revisões para hoje</div></div>
           <div><div className="text-xl font-bold">{redacoesSemana}/{prefs.redacoes_semana}</div><div className="sutil">redações na semana</div></div>
         </div>
+        {repertorioHoje > 0 && <Link to="/redacao/repertorio?revisar=1" className="block mt-3 text-sm">Repertório para revisar hoje: {repertorioHoje} →</Link>}
       </Cartao>
 
       <Cartao titulo="Próximo simulado" acao={<Link to="/simulado" className="text-sm">Calendário</Link>}>

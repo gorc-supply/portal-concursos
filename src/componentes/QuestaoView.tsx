@@ -56,7 +56,8 @@ export function QuestaoView(p: Props) {
   useEffect(() => { if (resposta) return; const t = setInterval(() => setAgora(Date.now()), 1000); return () => clearInterval(t) }, [resposta])
 
   const telaDaCorreta = q.gabarito ? ordem.paraExibida[q.gabarito] : null
-  const letrasTela = ordem.exibida.map((_, i) => 'ABCDE'[i] as Letra)
+  // Certo/Errado mostra C e E; múltipla escolha mostra A, B, C… na ordem da tela
+  const letrasTela = q.formato === 'certo_errado' ? ordem.exibida : ordem.exibida.map((_, i) => 'ABCDE'[i] as Letra)
 
   async function responder(letraTela: Letra) {
     if (resposta || !q.gabarito) return

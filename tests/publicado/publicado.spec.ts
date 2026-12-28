@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test'
 
 const URL_PORTAL = 'https://gorc-supply.github.io/portal-concursos/'
 const TOKEN = process.env.E2E_GITHUB_TOKEN
-const ROTAS = ['', '#/concursos', '#/treinar', '#/treino', '#/simulado', '#/avaliacoes', '#/caderno', '#/base', '#/conexao']
+const ROTAS = ['', '#/concursos', '#/treinar', '#/treino', '#/simulado', '#/avaliacoes', '#/caderno', '#/base', '#/conexao', '#/redacao', '#/redacao?aba=temas', '#/redacao?aba=minhas', '#/redacao?aba=evolucao', '#/redacao/repertorio', '#/desempenho', '#/resultados', '#/resultados?concurso=bacen']
 
 test('portal publicado abre e todas as telas recarregam sem erro, no claro e no escuro', async ({ page }) => {
   const erros: string[] = []
@@ -39,4 +39,16 @@ test('portal publicado conecta ao repositório privado', async ({ page }) => {
   expect(page.url()).not.toContain(TOKEN!)
   await page.goto(URL_PORTAL + '#/treino')
   await expect(page.getByRole('list', { name: 'Alternativas' })).toBeVisible({ timeout: 30_000 })
+})
+
+test('portal publicado abre sem internet depois da primeira visita (PWA)', async ({ page, context }) => {
+  await page.goto(URL_PORTAL)
+  await page.evaluate(async () => { await navigator.serviceWorker.ready })
+  await page.reload() // a segunda carga já passa pelo service worker
+  await context.setOffline(true)
+  await page.reload()
+  await expect(page.locator('main')).toBeVisible()
+  await page.goto(URL_PORTAL + '#/simulado')
+  await expect(page.getByRole('heading', { name: /Simulado/ }).first()).toBeVisible()
+  await context.setOffline(false)
 })
