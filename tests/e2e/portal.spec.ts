@@ -259,11 +259,11 @@ test('redação pela API: liga em Conexão, envia o pedido ao repositório e lê
   await expect(page.getByText('7', { exact: true })).toBeVisible()
 })
 
-async function ultimaResposta(page: Page): Promise<any> {
-  return page.evaluate(() => new Promise<any>((ok, erro) => {
+async function todasRespostas(page: Page): Promise<any[]> {
+  return page.evaluate(() => new Promise<any[]>((ok, erro) => {
     const r = indexedDB.open('portal-concursos')
     r.onerror = () => erro(r.error)
-    r.onsuccess = () => { const t = r.result.transaction('respostas').objectStore('respostas').getAll(); t.onsuccess = () => ok(t.result.sort((a: any, b: any) => String(a.respondida_em ?? '').localeCompare(String(b.respondida_em ?? ''))).pop()) }
+    r.onsuccess = () => { const t = r.result.transaction('respostas').objectStore('respostas').getAll(); t.onsuccess = () => ok(t.result) }
   }))
 }
 
@@ -289,9 +289,11 @@ test('4.2 e atalhos: responda antes de ver, riscar, confiança, letra no teclado
     await page.getByRole('button', { name: 'Riscar A' }).click()
     await expect(page.getByRole('button', { name: 'Riscar A' })).toHaveText('↺')
     await page.getByRole('group', { name: 'Confiança' }).getByRole('button', { name: 'Dúvida' }).click()
+    const antes = new Set((await todasRespostas(page)).map(x => x.id))
     await page.keyboard.press('B')
     await expect(page.getByRole('button', { name: /^Próxima/ })).toBeVisible()
-    const r = await ultimaResposta(page)
+    await expect.poll(async () => (await todasRespostas(page)).length).toBe(antes.size + 1)
+    const r = (await todasRespostas(page)).find(x => !antes.has(x.id))
     expect(r.confianca).toBe('duvida')
     expect(r.riscadas.length).toBe(1)
     await expect(page.getByText('Padrão da banca: literalidade da norma')).toBeVisible()
@@ -302,7 +304,7 @@ test('4.2 e atalhos: responda antes de ver, riscar, confiança, letra no teclado
     if (await page.getByText('Por que errou? (um toque)').isVisible()) {
       errou = true
       await page.getByRole('button', { name: 'Li errado' }).click()
-      await expect.poll(async () => (await ultimaResposta(page)).motivo_erro).toBe('li_errado')
+      await expect.poll(async () => (await todasRespostas(page)).find(x => x.id === r.id)?.motivo_erro).toBe('li_errado')
     } else {
       await page.keyboard.press('Enter')
       await expect(art).not.toHaveAttribute('aria-label', rotulo!)
