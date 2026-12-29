@@ -1,4 +1,5 @@
 // Execução de simulado/avaliação com regras de prova real (seção 6) e o resultado (6.2).
+import { CorpoTextoApoio, Marcado } from '../componentes/TextoMarcado'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -122,14 +123,14 @@ function Prova({ s: s0, qs }: { s: Simulado; qs: Map<string, Questao> }) {
             <span className="font-semibold">Questão {sq.ordem} <span className="sutil font-normal">· {nomeDisciplina(sq.disciplina ?? q.disciplina)}</span></span>
             <label className="flex items-center gap-2 min-h-11"><input type="checkbox" className="size-5" checked={sq.marcada} onChange={() => revisar(idx)} /> Revisar depois</label>
           </div>
-          {texto && <details className="cartao" open><summary className="cursor-pointer font-semibold min-h-11 flex items-center">Texto de apoio</summary><div className="mt-2 whitespace-pre-line leading-relaxed">{texto.texto}</div></details>}
-          <div className="enunciado">{q.enunciado}</div>
+          {texto && <details className="cartao" open><summary className="cursor-pointer font-semibold min-h-11 flex items-center">Texto de apoio</summary><CorpoTextoApoio texto={texto} /></details>}
+          <div className="enunciado"><Marcado texto={q.enunciado} /></div>
           <ol className="space-y-2">
             {LETRAS.filter(l => q.alternativas[l] != null).map(l => (
               <li key={l}>
                 <button className={`w-full text-left rounded-xl border-2 p-3 min-h-11 flex gap-3 ${sq.resposta === l ? 'border-acento ring-2 ring-acento bg-blue-50 dark:bg-blue-950/40' : 'border-slate-300 dark:border-slate-700'}`}
                   aria-pressed={sq.resposta === l} onClick={() => marcar(idx, sq.resposta === l ? null : l)}>
-                  <span className="font-bold w-6 shrink-0">{l}</span><span className="flex-1">{q.alternativas[l]}</span>
+                  <span className="font-bold w-6 shrink-0">{l}</span><span className="flex-1"><Marcado texto={q.alternativas[l]!} /></span>
                 </button>
               </li>
             ))}

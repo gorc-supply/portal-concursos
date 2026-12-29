@@ -1,6 +1,7 @@
 // Uma questão: enunciado, alternativas, resposta e o que aparece depois (seção 4.1 e 4.2).
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { CorpoTextoApoio, Marcado } from './TextoMarcado'
 import type { Confianca, Letra, MotivoErro, Questao, Resposta, Contexto } from '../lib/tipos'
 import { ordemEmbaralhada, ordemIdentidade, remapearTexto, type Ordem } from '../lib/embaralhar'
 import { db, gravar, deviceId } from '../lib/db'
@@ -125,11 +126,11 @@ export function QuestaoView(p: Props) {
       {texto && (
         <details className="cartao" open>
           <summary className="cursor-pointer font-semibold min-h-11 flex items-center">Texto de apoio</summary>
-          <div className="mt-2 whitespace-pre-line leading-relaxed">{texto.texto}</div>
+          <CorpoTextoApoio texto={texto} />
         </details>
       )}
 
-      <div className="enunciado">{q.enunciado}</div>
+      <div className="enunciado"><Marcado texto={q.enunciado} /></div>
 
       {!resposta && (
         <div className="flex items-center gap-3 sutil">
@@ -164,7 +165,7 @@ export function QuestaoView(p: Props) {
                   disabled={!!resposta && false}
                 >
                   <span className="font-bold w-6 shrink-0">{lt}</span>
-                  <span className="flex-1">{txt}</span>
+                  <span className="flex-1"><Marcado texto={txt ?? ""} /></span>
                   {ehCerta && <span className="shrink-0 font-semibold text-green-800 dark:text-green-300">✓ certa</span>}
                   {ehMarcada && !ehCerta && <span className="shrink-0 font-semibold text-red-800 dark:text-red-300">✗ sua</span>}
                 </button>

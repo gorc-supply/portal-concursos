@@ -1,4 +1,5 @@
 // Questão já respondida, comentada (resultado de simulado, prova em casa, resultado real).
+import { CorpoTextoApoio, Marcado } from './TextoMarcado'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../lib/db'
 import { nomeDisciplina } from '../lib/config'
@@ -22,12 +23,12 @@ export function QuestaoRevisao({ q, numero, marcada, tempo_s, estourou, trocas }
       </summary>
       <div className="mt-3 space-y-3">
         <div className="text-xs sutil">{q.banca} · {q.orgao} · {q.cargo} · {q.ano} · Questão {q.numero}</div>
-        {texto && <details><summary className="cursor-pointer font-semibold">Texto de apoio</summary><div className="whitespace-pre-line mt-2">{texto.texto}</div></details>}
-        <div className="enunciado">{q.enunciado}</div>
+        {texto && <details><summary className="cursor-pointer font-semibold">Texto de apoio</summary><CorpoTextoApoio texto={texto} /></details>}
+        <div className="enunciado"><Marcado texto={q.enunciado} /></div>
         <ol className="space-y-1">
           {LETRAS.filter(l => q.alternativas[l] != null).map(l => (
             <li key={l} className={`rounded-xl border-2 p-2 ${l === q.gabarito ? 'border-green-600' : l === marcada ? 'border-red-600' : 'border-transparent'}`}>
-              <strong>{l})</strong> {q.alternativas[l]}
+              <strong>{l})</strong> <Marcado texto={q.alternativas[l]!} />
               {l === q.gabarito && <span className="font-semibold text-green-800 dark:text-green-300"> ✓ certa</span>}
               {l === marcada && l !== q.gabarito && <span className="font-semibold text-red-800 dark:text-red-300"> ✗ sua</span>}
             </li>

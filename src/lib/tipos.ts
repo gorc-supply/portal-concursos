@@ -42,7 +42,7 @@ export interface Questao {
   bloqueada_ate_fim_de?: string | null // id de prova em casa
 }
 
-export interface TextoApoio { id: string; titulo?: string; texto: string; fonte?: string }
+export interface TextoApoio { id: string; titulo?: string; texto: string; linhas?: string[] | null; fonte?: string }
 
 export type Contexto = 'treino' | 'simulado' | 'avaliacao' | 'revisao' | 'certo_errado' | 'repertorio'
 export type Confianca = 'certeza' | 'duvida' | 'chute' | null
