@@ -56,6 +56,11 @@ function CartaoConcurso({ c, e }: { c: Concurso; e: EstadoParticipacao }) {
         </Alerta></div>
       )}
       {c.alertas.map((a, i) => <div key={i} className="mb-2"><Alerta nivel="info">{a}</Alerta></div>)}
+      {!c.caderno_publicado.valor && (
+        <div className="mb-2"><Alerta nivel="amarelo">
+          A banca não publica o caderno de questões. {c.caderno_publicado.texto} Por isso "farei em casa" depende de conseguir uma cópia do caderno (por exemplo, de quem saiu com ele no fim da prova); sem ela, a prova em casa não acontece.
+        </Alerta></div>
+      )}
 
       <dl className="text-sm">
         <Linha nome="Inscrição" campo={c.inscricao_fim}>{c.inscricao_fim.texto ?? dataHoraBR(c.inscricao_fim.valor)}</Linha>

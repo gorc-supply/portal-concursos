@@ -8,6 +8,7 @@ import { agoraISO, uuid } from './tempo'
 export interface Pendente { id?: number; tabela: TabelaHistorico; registro: any; em: string }
 export interface KV { chave: string; valor: any }
 export interface ArquivoRemoto { caminho: string; sha: string; lido_em: string }
+export interface ImagemQuestao { caminho: string; sha: string; blob: Blob }
 
 export class BancoPortal extends Dexie {
   // conteúdo (somente leitura no aparelho)
@@ -43,6 +44,7 @@ export class BancoPortal extends Dexie {
   pendentes!: Table<Pendente, number>
   kv!: Table<KV, string>
   arquivos_remotos!: Table<ArquivoRemoto, string>
+  imagens!: Table<ImagemQuestao, string>
 
   constructor(nome = 'portal-concursos') {
     super(nome)
@@ -78,6 +80,8 @@ export class BancoPortal extends Dexie {
       kv: 'chave',
       arquivos_remotos: 'caminho'
     })
+    // versão 2: só acrescenta a tabela de figuras; nada do histórico muda
+    this.version(2).stores({ imagens: 'caminho' })
   }
 }
 

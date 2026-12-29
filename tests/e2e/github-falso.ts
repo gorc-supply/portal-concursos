@@ -26,10 +26,13 @@ export function questoesSinteticas(porDisciplina = 8) {
   return qs
 }
 
-const sha = (s: string) => createHash('sha1').update(s).digest('hex')
+const sha = (s: string | Buffer) => createHash('sha1').update(s).digest('hex')
+// PNG sintético de 8×8 pixels (figura de teste)
+const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEklEQVR4nGP4z8CAFWEXHbQSACj/P8Fu7N9hAAAAAElFTkSuQmCC'
 
 export class GitHubFalso {
   arquivos = new Map<string, string>()
+  binarios = new Map<string, Buffer>()
   constructor() {
     const qs = questoesSinteticas()
     for (let i = 0; i < 5; i++) qs.push({ ...qs[i], id: `teste-ce-${i}`, formato: 'certo_errado', embaralhavel: false, enunciado: `[TESTE] Item sintético Certo/Errado ${i}.`,
@@ -37,7 +40,13 @@ export class GitHubFalso {
     for (let i = 0; i < 3; i++) qs.push({ ...qs[i], id: `teste-ia-${i}`, origem: 'ia', banca: 'TESTE', orgao: 'Inédita (IA)', disciplina: 'seguranca_institucional', enunciado: `[TESTE] Questão inédita sintética ${i}.` })
     this.put('base/questoes-TESTE.json', JSON.stringify(qs))
     this.put('base/textos_apoio-TESTE.json', JSON.stringify([{ id: 'teste-texto1', texto: '[TESTE] Texto de apoio sintético.\nSegundo parágrafo sintético.', linhas: ['\t[TESTE] Texto de apoio', 'sintético.', '', '\tSegundo parágrafo sintético.'] }]))
-    this.put('base/indice.json', JSON.stringify({ bancas: { TESTE: { arquivo: 'questoes-TESTE.json', textos: 'textos_apoio-TESTE.json', questoes: qs.length } }, contagem: { validada: qs.length } }))
+    // 5 questões sintéticas com banca FGV (a do Banco Central), uma delas com figura
+    const fgv = qs.slice(0, 5).map((q, i) => ({ ...q, id: `teste-fgv-${i}`, banca: 'FGV', disciplina: 'atendimento', texto_apoio_id: null,
+      enunciado: `[TESTE] Questão sintética FGV ${i}.`, imagens: i === 0 ? ['imagens/teste-fgv-0-1.png'] : [] }))
+    this.put('base/questoes-FGV.json', JSON.stringify(fgv))
+    this.put('base/textos_apoio-FGV.json', '[]')
+    this.binarios.set('base/imagens/teste-fgv-0-1.png', Buffer.from(PNG, 'base64'))
+    this.put('base/indice.json', JSON.stringify({ bancas: { TESTE: { arquivo: 'questoes-TESTE.json', textos: 'textos_apoio-TESTE.json', questoes: qs.length }, FGV: { arquivo: 'questoes-FGV.json', textos: 'textos_apoio-FGV.json', questoes: fgv.length } }, contagem: { validada: qs.length + fgv.length } }))
     this.put('base/repertorios.json', JSON.stringify(['a', 'b', 'c', 'd'].map(x => ({ id: 'rep-teste-' + x, area: 'filosofia', autor: '[TESTE] Autor ' + x, obra: 'Obra ' + x, ideia: '[TESTE] Ideia sintética ' + x, tipo: 'parafrase', citacao: null, capitulo: null, temas: ['teste'], fonte_url: 'https://exemplo.invalid/' + x, fonte_descricao: '[TESTE] Fonte ' + x, conferido_em: '2026-12-28', protegida: false }))))
     this.put('base/calibracao.json', JSON.stringify([{ rubrica: 'enem', n: 10, diferenca_media_absoluta: 50, percentual_da_nota_max: 5, feita_em: '2026-12-28' }]))
     this.put('base/temas.json', JSON.stringify([{ id: 'tema-teste', banca: 'FCC', origem: 'inspirado', titulo: '[TESTE] Tema sintético', proposta: '[TESTE] Proposta sintética.', assunto: 'teste' }]))
@@ -52,9 +61,11 @@ export class GitHubFalso {
       const json = (o: unknown, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(o) })
       if (!req.headers()['authorization']?.startsWith('Bearer ')) return json({ message: 'Bad credentials' }, 401)
       if (p === '') return json({ private: true, name: 'portal-concursos-dados' })
-      if (p.startsWith('/git/trees/')) return json({ tree: [...this.arquivos].map(([path, t]) => ({ path, sha: sha(t), type: 'blob' })) })
+      if (p.startsWith('/git/trees/')) return json({ tree: [...this.arquivos, ...this.binarios].map(([path, t]) => ({ path, sha: sha(t), type: 'blob' })) })
       if (p.startsWith('/git/blobs/')) {
         const s = p.split('/').pop()
+        const bin = [...this.binarios.values()].find(x => sha(x) === s)
+        if (bin) return route.fulfill({ status: 200, contentType: 'application/octet-stream', body: bin })
         const t = [...this.arquivos.values()].find(x => sha(x) === s)
         return t == null ? json({}, 404) : route.fulfill({ status: 200, contentType: 'text/plain', body: t })
       }

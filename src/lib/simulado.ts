@@ -25,7 +25,7 @@ export async function criarSimulado(concursoId: string, f: FormatoSim, apenas?: 
   const agora = agoraISO()
   const sim: Simulado = {
     id: uuid(), device: await deviceId(), criado_em: agora, atualizado_em: agora, concurso: concursoId, formato: f, inicio: agora,
-    duracao_min: fm.minutos, com_texto: fm.texto, repetidas: plano.repetidas, desempate: anteriores,
+    duracao_min: fm.minutos, com_texto: fm.texto, repetidas: plano.repetidas, outra_banca: plano.outraBanca, desempate: anteriores,
     questoes: plano.questoes.map((x, i) => ({ questao_id: x.questao.id, ordem: i + 1, resposta: null, marcada: false, tempo_s: 0, trocas: [], repetida: x.repetida, bloco: x.bloco, disciplina: x.disciplina }))
   }
   // ordem da prova real: bloco a bloco
@@ -56,7 +56,7 @@ export async function reservarAvaliacao(indice: number, previsto: string): Promi
   const [questoes, respostas, ex] = await Promise.all([todasQuestoes(), db.respostas.toArray() as Promise<Resposta[]>, exclusoesAtuais()])
   const m = montarAvaliacao(questoes, respostas, ex)
   const agora = agoraISO()
-  const a: Avaliacao = { id: uuid(), device: await deviceId(), criado_em: agora, atualizado_em: agora, indice, previsto_para: previsto, questoes: m.ids, simulado_id: null, concluida_em: null }
+  const a: Avaliacao = { id: uuid(), device: await deviceId(), criado_em: agora, atualizado_em: agora, indice, previsto_para: previsto, questoes: m.ids, outra_banca: m.outraBanca, simulado_id: null, concluida_em: null }
   await gravar('avaliacoes', a)
   return a
 }
@@ -91,7 +91,7 @@ export async function entregar(s: Simulado, automatica = false): Promise<Simulad
     const r: Resposta = {
       id: `${s.id}:${sq.questao_id}`, device: dev, questao_id: q.id, em, dia, alternativa: sq.resposta, acerto: sq.resposta === q.gabarito,
       tempo_s: Math.round(sq.tempo_s), confianca: null, contexto, contexto_id: s.id, primeira: anteriores === 0, motivo_erro: null,
-      disciplina: q.disciplina, assunto: q.assunto, pegadinha: q.pegadinha ?? null, ia: q.origem === 'ia'
+      disciplina: q.disciplina, assunto: q.assunto, pegadinha: q.pegadinha ?? null, ia: q.origem === 'ia', banca: q.banca, formato: q.formato
     }
     await gravar('respostas', r)
   }

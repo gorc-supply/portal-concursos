@@ -5,7 +5,7 @@ import { agoraISO, diaRecife, diffDias } from './tempo'
 
 export interface Backup { formato: 'portal-concursos-backup'; versao: 1; exportado_em: string; tabelas: Record<string, any[]>; preferencias: Record<string, any> }
 
-const PREFS = ['opcoes_treino', 'device']
+const PREFS = ['opcoes_treino', 'so_banca_prova', 'device']
 
 export async function exportarBackup(): Promise<Backup> {
   const tabelas: Record<string, any[]> = {}

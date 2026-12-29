@@ -69,6 +69,8 @@ export interface Resposta {
   assunto: string
   pegadinha?: string | null
   ia?: boolean
+  banca?: string // gravado a partir de 29/12/2026; antes disso sai do prefixo do id da questão
+  formato?: Formato
 }
 
 export type Participacao = 'a_decidir' | 'presencial' | 'em_casa' | 'nao_vou'
@@ -104,6 +106,7 @@ export interface Simulado {
   prova_casa_id?: string | null
   avaliacao_id?: string | null
   repetidas?: number
+  outra_banca?: number // questões que não são da banca da prova (faltou questão dela)
   desempate?: number
 }
 
@@ -115,6 +118,7 @@ export interface Avaliacao {
   indice: number // 0 = dia 0, 1 = dia 7, 2.. = a cada 28 dias
   previsto_para: string // AAAA-MM-DD
   questoes: string[]
+  outra_banca?: number
   simulado_id?: string | null
   concluida_em?: string | null
 }

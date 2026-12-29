@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { CorpoTextoApoio, Marcado } from './TextoMarcado'
+import { Figuras } from './Figuras'
 import type { Confianca, Letra, MotivoErro, Questao, Resposta, Contexto } from '../lib/tipos'
 import { ordemEmbaralhada, ordemIdentidade, remapearTexto, type Ordem } from '../lib/embaralhar'
 import { db, gravar, deviceId } from '../lib/db'
@@ -74,7 +75,7 @@ export function QuestaoView(p: Props) {
       id: uuid(), device: await deviceId(), questao_id: q.id, em: agoraISO(), dia: diaRecife(), alternativa: original, acerto,
       tempo_s: Math.round((Date.now() - inicio.current) / 1000), confianca, contexto: p.contexto, contexto_id: p.contextoId ?? null,
       primeira: anteriores === 0, motivo_erro: null, riscadas: riscOrig, riscou_certa: (riscOrig as string[]).includes(q.gabarito as string),
-      disciplina: q.disciplina, assunto: q.assunto, pegadinha: q.pegadinha ?? null, ia: q.origem === 'ia'
+      disciplina: q.disciplina, assunto: q.assunto, pegadinha: q.pegadinha ?? null, ia: q.origem === 'ia', banca: q.banca, formato: q.formato
     }
     setSelecionada(letraTela)
     setResposta(r)
@@ -135,6 +136,7 @@ export function QuestaoView(p: Props) {
       )}
 
       <div className="enunciado"><Marcado texto={q.enunciado} /></div>
+      <Figuras imagens={q.imagens} />
 
       {!resposta && (
         <div className="flex items-center gap-3 sutil">

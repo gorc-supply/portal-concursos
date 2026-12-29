@@ -1,5 +1,6 @@
 // Execução de simulado/avaliação com regras de prova real (seção 6) e o resultado (6.2).
 import { CorpoTextoApoio, Marcado } from '../componentes/TextoMarcado'
+import { Figuras } from '../componentes/Figuras'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -125,6 +126,7 @@ function Prova({ s: s0, qs }: { s: Simulado; qs: Map<string, Questao> }) {
           </div>
           {texto && <details className="cartao" open><summary className="cursor-pointer font-semibold min-h-11 flex items-center">Texto de apoio</summary><CorpoTextoApoio texto={texto} /></details>}
           <div className="enunciado"><Marcado texto={q.enunciado} /></div>
+          <Figuras imagens={q.imagens} />
           <ol className="space-y-2">
             {LETRAS.filter(l => q.alternativas[l] != null).map(l => (
               <li key={l}>
@@ -181,7 +183,7 @@ function Resultado({ s, qs }: { s: Simulado; qs: Map<string, Questao> }) {
   return (
     <div className="space-y-4">
       <h1>{nomeSim(s)}</h1>
-      <p className="sutil">Entregue em {dataHoraBR(s.entregue_em!)}{s.entrega_automatica ? ' (automaticamente, no fim do tempo)' : ''}.{s.repetidas ? ` ${s.repetidas} questões repetidas (já vistas antes).` : ''}</p>
+      <p className="sutil">Entregue em {dataHoraBR(s.entregue_em!)}{s.entrega_automatica ? ' (automaticamente, no fim do tempo)' : ''}.{s.repetidas ? ` ${s.repetidas} questões repetidas (já vistas antes).` : ''}{s.outra_banca ? ` ${s.outra_banca} questões de outra banca (faltou questão da banca da prova).` : ''}</p>
 
       <Cartao titulo="Nota">
         {r.objetiva ? (

@@ -46,6 +46,7 @@ export function SimuladoTela() {
     if (!sim.questoes.length) { setMsg('Não há questões suficientes neste aparelho para montar o simulado.'); await gravar('simulados', { ...sim, entregue_em: agoraISO() }); return }
     if (faltaram > 0) alert(`Faltaram ${faltaram} questões para completar as ${fm.questoes}: o simulado tem ${sim.questoes.length}.`)
     if (sim.repetidas) alert(`${sim.repetidas} questões são repetidas (já vistas). Acabaram as inéditas de algumas disciplinas.`)
+    if (sim.outra_banca) alert(`${sim.outra_banca} questões são de outra banca (5 alternativas): faltou questão inédita da ${concurso(c).banca.valor} em algumas disciplinas.`)
     nav(`/simulado/${sim.id}`)
   }
 

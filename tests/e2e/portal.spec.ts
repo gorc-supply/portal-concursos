@@ -419,3 +419,51 @@ test('inédita (IA): selo visível e estatística à parte, fora dos gráficos',
   await expect(page.getByRole('heading', { name: 'Questões inéditas (IA), à parte' })).toBeVisible()
   await expect(page.getByText(/^\d+ de [1-3] certas na primeira tentativa, poucos dados\.$/)).toBeVisible()
 })
+
+test('qualquer banca: banca na questão, "só a banca da minha prova", figura, acerto por banca e aviso do caderno', async ({ page, context }) => {
+  const gh = new GitHubFalso(); await gh.instalar(context)
+  await conectar(page)
+  // aviso nos cartões das provas cuja banca não publica o caderno
+  await page.goto('./#/concursos')
+  await expect(page.getByText(/A banca não publica o caderno de questões/)).toHaveCount(2)
+  await expect(page.getByText(/"farei em casa" depende de conseguir uma cópia/).first()).toBeVisible()
+  // filtro: Banco Central + só a banca da prova = as 5 FGV
+  await page.goto('./#/treinar')
+  await page.getByRole('combobox', { name: 'Concurso' }).selectOption('bacen')
+  await page.getByRole('checkbox', { name: /Só a banca da minha prova \(FGV\)/ }).check()
+  await expect(page.getByText('5 questões, 5 inéditas.')).toBeVisible()
+  await page.getByRole('button', { name: 'Começar' }).click()
+  let figura = false
+  for (let i = 0; i < 5; i++) {
+    await expect(page.getByRole('list', { name: 'Alternativas' })).toBeVisible()
+    await expect(page.getByText(/^FGV · ÓRGÃO TESTE/)).toBeVisible()
+    const img = page.getByRole('img', { name: /Figura da questão, recortada da prova original/ })
+    if (await page.getByText('[TESTE] Questão sintética FGV 0.').isVisible()) {
+      figura = true
+      await expect(img).toBeVisible()
+      await expect.poll(() => img.evaluate((e: HTMLImageElement) => e.complete)).toBe(true)
+      expect(await img.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth)).toBe(8)
+    }
+    await responderUma(page)
+  }
+  expect(figura).toBe(true)
+  // treino diário com o filtro ligado: só FGV
+  await page.goto('./#/treino')
+  const caixa = page.getByRole('checkbox', { name: /Só a banca da minha prova/ })
+  await caixa.click()
+  await expect(caixa).toBeChecked()
+  // as 5 FGV já foram respondidas hoje: o bloco fica vazio e diz como sair
+  await expect(page.getByText(/Não há questão disponível da banca da sua prova/)).toBeVisible()
+  await page.reload()
+  await expect(caixa).toBeChecked()
+  await caixa.click()
+  await expect(caixa).not.toBeChecked()
+  await expect(page.getByRole('list', { name: 'Alternativas' })).toBeVisible()
+  await responderUma(page)
+  // desempenho por banca
+  await page.goto('./#/desempenho')
+  await expect(page.getByRole('heading', { name: 'Acerto por banca' })).toBeVisible()
+  const tabela = page.getByRole('table', { name: 'Acerto por disciplina e banca' })
+  await expect(tabela.getByRole('columnheader', { name: 'FGV' })).toBeVisible()
+  await expect(tabela.getByRole('columnheader', { name: 'TESTE' })).toBeVisible()
+})

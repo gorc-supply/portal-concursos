@@ -7,7 +7,8 @@ import {
 import { CONFIG } from '../lib/config'
 import { useCorrecoes, useRedacoes, useRespostas } from '../lib/estado'
 import { usePrefs } from '../lib/prefs'
-import { MIN_RESPOSTAS } from '../lib/estatistica'
+import { MIN_RESPOSTAS, certoErrado, disciplinaPorBanca, fmtTaxa, porBanca, type Taxa } from '../lib/estatistica'
+import { nomeDisciplina } from '../lib/config'
 import { g1Semanal, g2Disciplinas, g3Calor, g4Projecao, g5PorDia, g6Tempo, g7Redacoes, g8Motivos, MOTIVOS } from '../lib/desempenho'
 import { Cartao } from '../componentes/ui'
 
@@ -39,6 +40,9 @@ export function Desempenho() {
     const p = rs.filter(r => r.ia && r.primeira && r.contexto !== 'certo_errado')
     return { n: p.length, acertos: p.filter(r => r.acerto).length }
   }, [rs])
+  const bancas = useMemo(() => porBanca(rs), [rs])
+  const cruz = useMemo(() => disciplinaPorBanca(rs), [rs])
+  const ce = useMemo(() => certoErrado(rs), [rs])
 
   return (
     <div className="space-y-4">
@@ -73,6 +77,29 @@ export function Desempenho() {
         </div>
       </Grafico>
       {d.g2.dados.some(x => x.poucos) && <p className="sutil text-xs -mt-3 px-1">Barras cinza: poucos dados (menos de {MIN_RESPOSTAS} respostas): {d.g2.dados.filter(x => x.poucos).map(x => `${x.nome} ${x.acertos}/${x.n}`).join(', ')}.</p>}
+
+      <Cartao titulo="Acerto por banca">
+        {bancas.length ? (
+          <>
+            <ul className="grid gap-1">
+              {bancas.map(b => <li key={b.banca} className="flex justify-between gap-3 text-sm"><span>{b.banca}</span><span>{celula(b.taxa)}</span></li>)}
+            </ul>
+            <div className="overflow-x-auto mt-3">
+              <table className="text-xs min-w-full" aria-label="Acerto por disciplina e banca">
+                <thead><tr><th className="text-left pr-2">Disciplina</th>{cruz.bancas.map(b => <th key={b} className="px-1 font-normal sutil">{b}</th>)}<th className="px-1">Total</th></tr></thead>
+                <tbody>{cruz.linhas.sort((a, b) => nomeDisciplina(a.disciplina).localeCompare(nomeDisciplina(b.disciplina))).map(l => (
+                  <tr key={l.disciplina} className="border-t border-slate-200 dark:border-slate-700">
+                    <td className="pr-2 py-1">{nomeDisciplina(l.disciplina)}</td>
+                    {cruz.bancas.map(b => <td key={b} className="px-1 text-center">{l.celulas[b] ? celula(l.celulas[b]) : <span className="sutil">·</span>}</td>)}
+                    <td className="px-1 text-center font-medium">{celula(l.total)}</td>
+                  </tr>
+                ))}</tbody>
+              </table>
+            </div>
+            <p className="sutil text-xs mt-1">Primeira tentativa de múltipla escolha. Com menos de {MIN_RESPOSTAS} respostas, só a contagem.</p>
+          </>
+        ) : <p className="sutil text-sm">Sem respostas ainda.</p>}
+      </Cartao>
 
       <Cartao titulo="3. Assunto por semana">
         <p className="text-sm font-medium mb-2">{d.g3.frase}</p>
@@ -162,6 +189,13 @@ export function Desempenho() {
         </ResponsiveContainer>
       </Grafico>
 
+      {ce.n > 0 && (
+        <Cartao titulo="Certo ou Errado, à parte">
+          <p>{fmtTaxa(ce)}.</p>
+          <p className="sutil text-sm mt-1">Itens no estilo Cebraspe, só do treino extra. Não entram nos gráficos acima, nos simulados nem na nota projetada.</p>
+        </Cartao>
+      )}
+
       {ia.n > 0 && (
         <Cartao titulo="Questões inéditas (IA), à parte">
           <p>{ia.acertos} de {ia.n} certas na primeira tentativa{ia.n >= MIN_RESPOSTAS ? ` (${Math.round(ia.acertos / ia.n * 100)}%)` : ', poucos dados'}.</p>
@@ -170,6 +204,11 @@ export function Desempenho() {
       )}
     </div>
   )
+}
+
+function celula(t: Taxa): string {
+  if (!t.n) return '·'
+  return t.n >= MIN_RESPOSTAS ? `${Math.round(t.pct! * 100)}% (${t.acertos}/${t.n})` : `${t.acertos}/${t.n}`
 }
 
 function calor(p: number): string {

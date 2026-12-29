@@ -103,7 +103,7 @@ export function g4Projecao(rs: Resposta[], hoje = diaRecife(), n = 8) {
   const frase = atuais.map(({ c, p }) => p.n < MIN_RESPOSTAS
     ? `${c.sigla}: poucos dados (${p.n} respostas).`
     : !semLacuna(p) ? `${c.sigla}: sem respostas em ${lacunas(c, p).join(', ')}; projeção não calculada.`
-    : `${c.sigla}: ${fmtNum(p.resultado.nota)} de ${fmtNum(p.resultado.maximo)}${p.resultado.minimo != null ? ` (mínimo ${fmtNum(p.resultado.minimo)})` : ''}, com ${p.n} respostas.`).join(' ')
+    : `${c.sigla}: ${fmtNum(p.resultado.nota)} de ${fmtNum(p.resultado.maximo)}${p.resultado.minimo != null ? ` (mínimo ${fmtNum(p.resultado.minimo)})` : ''}, com ${p.n} respostas${p.outrasBancas ? `, ${p.outrasBancas} delas de outras bancas (faltou questão da ${c.banca.valor})` : ''}.`).join(' ')
   return { dados, atuais, frase: frase + ' Nota projetada só com primeiras tentativas; não é chance de aprovação.' }
 }
 type Proj = ReturnType<typeof notaProjetada>

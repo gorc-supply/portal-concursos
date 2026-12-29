@@ -55,7 +55,7 @@ export function Avaliacoes() {
               <button className="btn-primario w-full" onClick={() => comecar(a)}>Continuar (o tempo está correndo)</button>
             ) : liberada ? (
               <>
-                <p className="mb-2">{a.questoes.length} questões reservadas{a.questoes.length < 60 ? ` (faltaram ${60 - a.questoes.length} inéditas na base)` : ''}.</p>
+                <p className="mb-2">{a.questoes.length} questões reservadas{a.questoes.length < 60 ? ` (faltaram ${60 - a.questoes.length} inéditas na base)` : ''}{a.outra_banca ? `; ${a.outra_banca} de outra banca, porque faltou questão da banca da prova` : ''}.</p>
                 <button className="btn-primario w-full" onClick={() => comecar(a)}>Começar</button>
               </>
             ) : <p>Disponível a partir de {dataBR(a.previsto_para)}. {a.questoes.length} questões já reservadas.</p>}

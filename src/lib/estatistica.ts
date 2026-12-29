@@ -15,8 +15,62 @@ export function fmtTaxa(t: Taxa): string {
 }
 
 /** Só primeiras tentativas, fora as inéditas criadas por IA (estatística separada). */
+// Banca e formato de cada resposta. Respostas antigas não guardam esses campos: a banca sai do prefixo do id da
+// questão (fgv-, quadrix-...) e o formato do contexto. Assim o histórico antigo continua valendo sem ser reescrito.
+const BANCA_PREFIXO: Record<string, string> = {
+  fgv: 'FGV', fcc: 'FCC', quadrix: 'Quadrix', cebraspe: 'Cebraspe', cesgranrio: 'Cesgranrio', vunesp: 'Vunesp', ibfc: 'IBFC',
+  consulplan: 'Consulplan', idecan: 'Idecan', aocp: 'AOCP', fundatec: 'Fundatec', iades: 'IADES', fundep: 'FUNDEP', fumarc: 'FUMARC',
+  objetiva: 'Objetiva', selecon: 'Selecon', ia: 'Inédita (IA)', teste: 'TESTE'
+}
+export function bancaDaResposta(r: Pick<Resposta, 'banca' | 'questao_id' | 'ia'>): string {
+  if (r.ia) return 'Inédita (IA)'
+  if (r.banca) return r.banca
+  const pre = r.questao_id.split('-')[0].toLowerCase()
+  return BANCA_PREFIXO[pre] ?? (pre ? pre[0].toUpperCase() + pre.slice(1) : '?')
+}
+export function formatoDaResposta(r: Pick<Resposta, 'formato' | 'contexto'>): string {
+  return r.formato ?? (r.contexto === 'certo_errado' ? 'certo_errado' : 'multipla_5')
+}
+
+/** Acerto por banca (primeiras tentativas, múltipla escolha), da mais fraca para a mais forte. */
+export function porBanca(rs: Resposta[]): { banca: string; taxa: Taxa }[] {
+  const m = new Map<string, { a: number; n: number }>()
+  for (const r of primeiras(rs)) {
+    const b = bancaDaResposta(r)
+    const x = m.get(b) ?? { a: 0, n: 0 }
+    x.n++; if (r.acerto) x.a++
+    m.set(b, x)
+  }
+  return [...m].map(([banca, x]) => ({ banca, taxa: taxa(x.a, x.n) })).sort((a, b) => (a.taxa.pct ?? 0) - (b.taxa.pct ?? 0))
+}
+
+// tabela disciplina × banca, primeiras tentativas de múltipla escolha
+export function disciplinaPorBanca(rs: Resposta[]): { bancas: string[]; linhas: { disciplina: string; total: Taxa; celulas: Record<string, Taxa> }[] } {
+  const m = new Map<string, Map<string, { a: number; n: number }>>()
+  const bancas = new Set<string>()
+  for (const r of primeiras(rs)) {
+    const b = bancaDaResposta(r); bancas.add(b)
+    const d = m.get(r.disciplina) ?? new Map(); m.set(r.disciplina, d)
+    const x = d.get(b) ?? { a: 0, n: 0 }; x.n++; if (r.acerto) x.a++; d.set(b, x)
+  }
+  const lb = [...bancas].sort()
+  const linhas = [...m].map(([disciplina, d]) => {
+    let a = 0, n = 0
+    const celulas: Record<string, Taxa> = {}
+    for (const [b, x] of d) { celulas[b] = taxa(x.a, x.n); a += x.a; n += x.n }
+    return { disciplina, total: taxa(a, n), celulas }
+  })
+  return { bancas: lb, linhas }
+}
+
+// Certo ou Errado: estatística separada (só treino extra)
+export function certoErrado(rs: Resposta[]): Taxa {
+  const p = rs.filter(r => r.primeira && !r.ia && formatoDaResposta(r) === 'certo_errado')
+  return taxa(p.filter(r => r.acerto).length, p.length)
+}
+
 export function primeiras(rs: Resposta[]): Resposta[] {
-  return rs.filter(r => r.primeira && !r.ia && r.contexto !== 'repertorio' && r.contexto !== 'certo_errado')
+  return rs.filter(r => r.primeira && !r.ia && r.contexto !== 'repertorio' && formatoDaResposta(r) !== 'certo_errado')
 }
 
 export function porDisciplina(rs: Resposta[]): Map<string, Taxa> {
@@ -68,23 +122,29 @@ export function porSemana(rs: Resposta[]): { semana: string; taxa: Taxa }[] {
 
 /** Nota projetada num concurso: só primeiras tentativas, por disciplina do edital. */
 export function notaProjetada(c: Concurso, rs: Resposta[]) {
-  const pd = porDisciplina(primeiras(rs))
+  // só múltipla escolha de 5 alternativas, como na prova; por disciplina, primeiro a banca da prova e, se ela tiver
+  // menos de MIN_RESPOSTAS respostas, completa com as outras bancas (e conta quantas vieram delas)
+  const pr = primeiras(rs).filter(r => formatoDaResposta(r) === 'multipla_5')
+  const bancaProva = c.banca.valor
   const porBloco: Record<string, AcertoBloco> = {}
-  const detalhe: Record<string, { pct: number; n: number }> = {}
-  let nTotal = 0
+  const detalhe: Record<string, { pct: number; n: number; outras: number }> = {}
+  let nTotal = 0, outrasBancas = 0
   for (const b of c.objetiva.blocos) {
     let esperado = 0
     for (const d of b.disciplinas) {
-      let a = 0, n = 0
-      for (const base of d.base) { const t = pd.get(base); if (t) { a += t.acertos; n += t.n } }
+      const daDisc = pr.filter(r => d.base.includes(r.disciplina))
+      const daBanca = daDisc.filter(r => bancaDaResposta(r) === bancaProva)
+      const usar = daBanca.length >= MIN_RESPOSTAS ? daBanca : daDisc
+      const n = usar.length, a = usar.filter(r => r.acerto).length
+      const outras = n - usar.filter(r => bancaDaResposta(r) === bancaProva).length
       const pct = n > 0 ? a / n : 0
-      detalhe[d.id] = { pct, n }
-      nTotal += n
+      detalhe[d.id] = { pct, n, outras }
+      nTotal += n; outrasBancas += outras
       esperado += pct * d.questoes
     }
     porBloco[b.id] = { acertos: esperado, total: b.questoes }
   }
-  return { resultado: notaObjetiva(c, porBloco), detalhe, n: nTotal }
+  return { resultado: notaObjetiva(c, porBloco), detalhe, n: nTotal, outrasBancas }
 }
 
 export function motivosErro(rs: Resposta[]): Record<string, number> {

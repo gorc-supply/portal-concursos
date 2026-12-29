@@ -1,5 +1,6 @@
 // Questão já respondida, comentada (resultado de simulado, prova em casa, resultado real).
 import { CorpoTextoApoio, Marcado } from './TextoMarcado'
+import { Figuras } from './Figuras'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../lib/db'
 import { nomeDisciplina } from '../lib/config'
@@ -25,6 +26,7 @@ export function QuestaoRevisao({ q, numero, marcada, tempo_s, estourou, trocas }
         <div className="text-xs sutil">{q.banca} · {q.orgao} · {q.cargo} · {q.ano} · Questão {q.numero}</div>
         {texto && <details><summary className="cursor-pointer font-semibold">Texto de apoio</summary><CorpoTextoApoio texto={texto} /></details>}
         <div className="enunciado"><Marcado texto={q.enunciado} /></div>
+          <Figuras imagens={q.imagens} />
         <ol className="space-y-1">
           {LETRAS.filter(l => q.alternativas[l] != null).map(l => (
             <li key={l} className={`rounded-xl border-2 p-2 ${l === q.gabarito ? 'border-green-600' : l === marcada ? 'border-red-600' : 'border-transparent'}`}>

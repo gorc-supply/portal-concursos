@@ -88,6 +88,12 @@ export interface ParamsBloco {
   questoes: Questao[]; respostas: Resposta[]; estados: Record<string, EstadoParticipacao>
   ex: Exclusoes; hoje: string; jaNoDia?: Set<string>; tamanho?: number; semente?: number; agora?: Date; pesoEmCasa?: number
   reforco?: string[] // disciplinas base que ficaram abaixo do previsto na prova real
+  soBancaProva?: boolean // "só a banca da minha prova": só as bancas das provas que ele vai fazer
+}
+
+/** Bancas das provas que ainda contam no plano (peso > 0 e prova não passou). */
+export function bancasDasProvas(estados: Record<string, EstadoParticipacao>, agora = new Date(), pesoEmCasa = CONFIG.metas_padrao.peso_em_casa): Set<string> {
+  return new Set(CONFIG.concursos.filter(c => pesoConcurso(estados[c.id], pesoEmCasa) > 0 && !provaJaPassou(c, agora)).map(c => c.banca.valor))
 }
 
 /**
@@ -99,7 +105,8 @@ export function montarBloco(p: ParamsBloco): { itens: ItemBloco[]; avisoEsgotou:
   const semente = p.semente ?? Date.now() % 100000
   const ja = p.jaNoDia ?? new Set<string>()
   const vis = vistos(p.respostas)
-  const ativos = p.questoes.filter(q => elegivel(q, p.ex) && !ja.has(q.id))
+  const alvo = bancasDasProvas(p.estados, p.agora, p.pesoEmCasa ?? CONFIG.metas_padrao.peso_em_casa)
+  const ativos = p.questoes.filter(q => elegivel(q, p.ex) && !ja.has(q.id) && (!p.soBancaProva || alvo.has(q.banca)))
   const pesos: Record<string, number> = {}
   for (const c of CONFIG.concursos) pesos[c.id] = provaJaPassou(c, p.agora) ? 0 : pesoConcurso(p.estados[c.id], p.pesoEmCasa ?? CONFIG.metas_padrao.peso_em_casa)
   const servem = (q: Questao) => q.serve_para.some(id => (pesos[id] ?? 0) > 0)
@@ -113,10 +120,11 @@ export function montarBloco(p: ParamsBloco): { itens: ItemBloco[]; avisoEsgotou:
     usados.add(q.id); if (q.origem === 'ia') nIA++
     itens.push({ questao: q, motivo, repetida: vis.has(q.id) && motivo !== 'revisao' })
   }
-  // prioridade: nunca vistas; assuntos comuns a várias provas primeiro; depois as vistas há mais tempo
-  const ordenarNovas = (l: Questao[]) => {
+  // prioridade: nunca vistas; a banca da prova-alvo primeiro; assuntos comuns a várias provas; depois as vistas há mais tempo
+  const ordenarNovas = (l: Questao[], bancas: Set<string> = alvo) => {
     const novas = embaralharCom(l.filter(q => !vis.has(q.id)), semente)
-    novas.sort((a, b) => Number(comuns.has(b.disciplina)) * (pesoMax(b) ) - Number(comuns.has(a.disciplina)) * (pesoMax(a)))
+    novas.sort((a, b) => Number(bancas.has(b.banca)) - Number(bancas.has(a.banca))
+      || Number(comuns.has(b.disciplina)) * (pesoMax(b)) - Number(comuns.has(a.disciplina)) * (pesoMax(a)))
     return novas
   }
   const pesoMax = (q: Questao) => Math.max(0, ...q.serve_para.map(id => pesos[id] ?? 0))
@@ -134,7 +142,7 @@ export function montarBloco(p: ParamsBloco): { itens: ItemBloco[]; avisoEsgotou:
   const prox = concursoMaisProximo(p.estados, p.agora, p.pesoEmCasa ?? CONFIG.metas_padrao.peso_em_casa)
   if (prox) {
     const discs = new Set(disciplinasDoConcurso(prox))
-    const cand = ordenarNovas(ativos.filter(q => q.serve_para.includes(prox.id) && discs.has(q.disciplina)))
+    const cand = ordenarNovas(ativos.filter(q => q.serve_para.includes(prox.id) && discs.has(q.disciplina)), new Set([prox.banca.valor]))
     let n = 0
     // espalha pelas disciplinas do edital
     const porDisc = new Map<string, Questao[]>()
@@ -200,11 +208,13 @@ export function filtrar(questoes: Questao[], respostas: Resposta[], f: Filtros, 
 }
 
 // ---------- simulados ----------
-export interface PlanoSimulado { questoes: { questao: Questao; bloco: string; disciplina: string; repetida: boolean }[]; repetidas: number; faltaram: number; cotas: Record<string, Record<string, number>> }
+export interface PlanoSimulado { questoes: { questao: Questao; bloco: string; disciplina: string; repetida: boolean }[]; repetidas: number; faltaram: number; cotas: Record<string, Record<string, number>>; outraBanca: number }
 
 export function montarSimulado(c: Concurso, n: number, questoes: Questao[], respostas: Resposta[], ex: Exclusoes, semente = 0, apenas?: Set<string>): PlanoSimulado {
   const vis = vistos(respostas)
-  const ativos = questoes.filter(q => (apenas ? apenas.has(q.id) : elegivel(q, ex, 'simulado')) && q.formato !== 'certo_errado')
+  // como na prova: múltipla escolha de 5 alternativas; a banca da prova primeiro, depois outra banca (contada)
+  const ativos = questoes.filter(q => (apenas ? apenas.has(q.id) : elegivel(q, ex, 'simulado') && q.formato === 'multipla_5') && q.formato !== 'certo_errado')
+  const daBanca = (q: Questao) => q.banca === c.banca.valor
   const cotaBloco = maiorResto(c.objetiva.blocos.map(b => ({ id: b.id, peso: b.questoes })), n, semente)
   const usados = new Set<string>()
   const out: PlanoSimulado['questoes'] = []
@@ -218,7 +228,8 @@ export function montarSimulado(c: Concurso, n: number, questoes: Questao[], resp
       const cand = ativos.filter(q => d.base.includes(q.disciplina) && q.serve_para.includes(c.id) && !usados.has(q.id))
       const novas = embaralharCom(cand.filter(q => !vis.has(q.id)), semente + 7)
       const velhas = cand.filter(q => vis.has(q.id)).sort((x, y) => vis.get(x.id)!.ultimo.localeCompare(vis.get(y.id)!.ultimo))
-      const esc = [...novas, ...velhas].slice(0, cotaDisc[d.id])
+      // inéditas da banca da prova > inéditas de outra banca > repetidas da banca > repetidas de outra
+      const esc = [...novas.filter(daBanca), ...novas.filter(q => !daBanca(q)), ...velhas.filter(daBanca), ...velhas.filter(q => !daBanca(q))].slice(0, cotaDisc[d.id])
       esc.forEach(q => { usados.add(q.id); out.push({ questao: q, bloco: b.id, disciplina: d.id, repetida: vis.has(q.id) }) })
       sobraBloco += cotaDisc[d.id] - esc.length
     }
@@ -226,7 +237,7 @@ export function montarSimulado(c: Concurso, n: number, questoes: Questao[], resp
     if (sobraBloco > 0) {
       const bases = new Set(b.disciplinas.flatMap(d => d.base))
       const extra = ativos.filter(q => bases.has(q.disciplina) && q.serve_para.includes(c.id) && !usados.has(q.id))
-        .sort((x, y) => Number(vis.has(x.id)) - Number(vis.has(y.id)))
+        .sort((x, y) => Number(vis.has(x.id)) - Number(vis.has(y.id)) || Number(!daBanca(x)) - Number(!daBanca(y)))
       for (const q of extra) {
         if (sobraBloco <= 0) break
         const d = b.disciplinas.find(d => d.base.includes(q.disciplina))!
@@ -235,7 +246,7 @@ export function montarSimulado(c: Concurso, n: number, questoes: Questao[], resp
       faltaram += sobraBloco
     }
   }
-  return { questoes: out, repetidas: out.filter(x => x.repetida).length, faltaram, cotas }
+  return { questoes: out, repetidas: out.filter(x => x.repetida).length, faltaram, cotas, outraBanca: apenas ? 0 : out.filter(x => !daBanca(x.questao)).length }
 }
 
 // ---------- avaliações de evolução (seção 8.1) ----------
@@ -247,14 +258,17 @@ export function disciplinasAvaliacao(): string[] {
 }
 
 /** 60 questões inéditas, mesma distribuição por disciplina e por dificuldade em todas as avaliações. */
-export function montarAvaliacao(questoes: Questao[], respostas: Resposta[], ex: Exclusoes, total = 60): { ids: string[]; cotas: Record<string, number>; faltaram: number } {
+export function montarAvaliacao(questoes: Questao[], respostas: Resposta[], ex: Exclusoes, total = 60): { ids: string[]; cotas: Record<string, number>; faltaram: number; outraBanca: number } {
   const vis = vistos(respostas)
   const discs = disciplinasAvaliacao()
   const cotas = maiorResto(discs.map(d => ({ id: d, peso: 1 })), total, 0)
   const ids: string[] = []
-  let faltaram = 0
+  let faltaram = 0, outraBanca = 0
   for (const d of discs) {
-    const cand = questoes.filter(q => q.disciplina === d && elegivel(q, ex, 'avaliacao') && !ex.reservadas.has(q.id) && !vis.has(q.id))
+    // bancas das provas que cobram a disciplina vêm primeiro; outra banca só de 5 alternativas, e é contada
+    const bancasD = new Set(CONFIG.concursos.filter(c => disciplinasDoConcurso(c).includes(d)).map(c => c.banca.valor))
+    const todas = questoes.filter(q => q.disciplina === d && q.formato === 'multipla_5' && elegivel(q, ex, 'avaliacao') && !ex.reservadas.has(q.id) && !vis.has(q.id))
+    const cand = [...todas.filter(q => bancasD.has(q.banca)), ...todas.filter(q => !bancasD.has(q.banca))]
     // mesma mistura de dificuldade: alterna fácil, média e difícil
     const fac = cand.filter(q => q.dificuldade <= 2), med = cand.filter(q => q.dificuldade === 3), dif = cand.filter(q => q.dificuldade >= 4)
     const filas = [med, fac, dif]
@@ -262,7 +276,8 @@ export function montarAvaliacao(questoes: Questao[], respostas: Resposta[], ex: 
     let i = 0
     while (esc.length < cotas[d] && filas.some(f => f.length)) { const f = filas[i % 3]; i++; const q = f.shift(); if (q) esc.push(q) }
     esc.forEach(q => ids.push(q.id))
+    outraBanca += esc.filter(q => !bancasD.has(q.banca)).length
     faltaram += cotas[d] - esc.length
   }
-  return { ids, cotas, faltaram }
+  return { ids, cotas, faltaram, outraBanca }
 }

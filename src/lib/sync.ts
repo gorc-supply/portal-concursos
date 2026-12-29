@@ -68,6 +68,12 @@ async function lerBlob(sha: string): Promise<string> {
   return await r.text()
 }
 
+async function lerBlobBinario(sha: string): Promise<Blob> {
+  const r = await gh(await caminhoRepo(`/git/blobs/${sha}`), { raw: true })
+  const b = await r.blob()
+  return new Blob([b], { type: 'image/png' })
+}
+
 async function lerArquivo(caminho: string): Promise<{ texto: string; sha: string } | null> {
   const r = await gh(await caminhoRepo(`/contents/${caminho}`))
   if (r.status === 404) return null
@@ -133,6 +139,21 @@ export async function baixarBase(progresso: Progresso = () => {}): Promise<{ que
       await db.textos_apoio.bulkPut(JSON.parse(await lerBlob(t.sha)))
       await db.arquivos_remotos.put({ caminho: 'base/' + info.textos, sha: t.sha, lido_em: agoraISO() })
     }
+  }
+  // figuras das questões (base/imagens/*.png), só as que mudaram
+  const caminhosImg = new Set<string>()
+  await db.questoes.each((q: any) => { for (const c of q.imagens ?? []) caminhosImg.add('base/' + c) })
+  const faltam: ItemArvore[] = []
+  for (const c of caminhosImg) {
+    const it = porCaminho.get(c)
+    if (!it) continue
+    const atual = await db.imagens.get(c)
+    if (atual?.sha !== it.sha) faltam.push(it)
+  }
+  for (let i = 0; i < faltam.length; i++) {
+    progresso(`Baixando figuras ${i + 1} de ${faltam.length}…`)
+    await db.imagens.put({ caminho: faltam[i].path, sha: faltam[i].sha, blob: await lerBlobBinario(faltam[i].sha) })
+    mudou = true
   }
   for (const [arq, tabela] of [['temas.json', 'temas_redacao'], ['repertorios.json', 'repertorios'], ['redacoes_modelo.json', 'redacoes_modelo'], ['provas_fonte.json', 'provas_fonte']] as const) {
     const it = await precisa('base/' + arq)

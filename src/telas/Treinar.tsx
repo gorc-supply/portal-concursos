@@ -21,6 +21,9 @@ export function Treinar() {
     soErradas: sp.get('erradas') === '1'
   }))
   const [sessao, setSessao] = useState<ItemSessao[] | null>(null)
+  const [soBancaProva, setSoBancaProva] = useState(false)
+  // "só a banca da minha prova": a banca do concurso escolhido, ou as bancas das três provas
+  const bancasProva = useMemo(() => new Set(CONFIG.concursos.filter(c => !f.concurso || c.id === f.concurso).map(c => c.banca.valor)), [f.concurso])
 
   const ativas = useMemo(() => (questoes && ex ? questoes.filter(q => elegivel(q, ex) && q.formato !== 'certo_errado') : []), [questoes, ex])
   const opcoes = useMemo(() => {
@@ -34,7 +37,7 @@ export function Treinar() {
     }
   }, [ativas, f.concurso, f.banca, f.disciplina])
 
-  const resultado = useMemo(() => (questoes && ex ? filtrar(questoes.filter(q => q.formato !== 'certo_errado'), respostas, f, ex) : { lista: [], ineditas: 0 }), [questoes, respostas, f, ex])
+  const resultado = useMemo(() => (questoes && ex ? filtrar(questoes.filter(q => q.formato !== 'certo_errado' && (!soBancaProva || bancasProva.has(q.banca))), respostas, f, ex) : { lista: [], ineditas: 0 }), [questoes, respostas, f, ex, soBancaProva, bancasProva])
   const vistas = useMemo(() => new Set(respostas.map(r => r.questao_id)), [respostas])
 
   if (!questoes || !ex) return <p className="sutil">Carregando…</p>
@@ -102,6 +105,7 @@ export function Treinar() {
         <div className="grid sm:grid-cols-2 gap-1 mt-3">
           <label className="flex items-center gap-3 min-h-11"><input type="checkbox" className="size-5" checked={!!f.soErradas} onChange={e => mudar('soErradas', e.target.checked)} /> Só as que errei</label>
           <label className="flex items-center gap-3 min-h-11"><input type="checkbox" className="size-5" checked={!!f.nuncaVi} onChange={e => mudar('nuncaVi', e.target.checked)} /> Nunca vi</label>
+          <label className="flex items-center gap-3 min-h-11 sm:col-span-2"><input type="checkbox" className="size-5" checked={soBancaProva} onChange={e => setSoBancaProva(e.target.checked)} /> Só a banca da minha prova ({[...bancasProva].sort().join(', ')})</label>
         </div>
         <p className="mt-3">{n} {n === 1 ? 'questão' : 'questões'}, {resultado.ineditas} {resultado.ineditas === 1 ? 'inédita' : 'inéditas'}.</p>
         {n > 0 && resultado.ineditas === 0 && <div className="mt-2"><Alerta nivel="amarelo">Acabaram as inéditas deste filtro. Escolha outro assunto ou siga com as vistas há mais tempo, marcadas como "repetida".</Alerta></div>}
