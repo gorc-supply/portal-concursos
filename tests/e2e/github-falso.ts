@@ -15,7 +15,7 @@ export function questoesSinteticas(porDisciplina = 8) {
     const g = LETRAS[n % 5]
     qs.push({
       id: `teste-${d}-${i}`, origem: 'oficial', banca: 'TESTE', orgao: 'ÓRGÃO TESTE', cargo: 'CARGO TESTE', ano: 2024, tipo_prova: '1', numero: n,
-      formato: 'multipla_5', disciplina: d, assunto: 'assunto_teste', dificuldade: (n % 5) + 1, texto_apoio_id: n % 10 === 0 ? 'teste-texto1' : null,
+      formato: 'multipla_5', disciplina: d, assunto: 'assunto_teste', pegadinha: 'literalidade', dificuldade: (n % 5) + 1, texto_apoio_id: n % 10 === 0 ? 'teste-texto1' : null,
       enunciado: `[TESTE] Enunciado sintético ${n} de ${d}.`, imagens: [],
       alternativas: Object.fromEntries(LETRAS.map(l => [l, `opção ${l} da questão ${n}`])), gabarito: g,
       explicacao: { correta: `Explicação sintética da questão ${n}.`, curta: `Motivo sintético ${n}.`, por_alternativa: Object.fromEntries(LETRAS.filter(l => l !== g).map(l => [l, `erro sintético ${l}`])), base_legal: [] },

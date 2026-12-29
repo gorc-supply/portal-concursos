@@ -258,3 +258,67 @@ test('redação pela API: liga em Conexão, envia o pedido ao repositório e lê
   await expect(page.getByText('nota estimada por IA')).toBeVisible()
   await expect(page.getByText('7', { exact: true })).toBeVisible()
 })
+
+async function ultimaResposta(page: Page): Promise<any> {
+  return page.evaluate(() => new Promise<any>((ok, erro) => {
+    const r = indexedDB.open('portal-concursos')
+    r.onerror = () => erro(r.error)
+    r.onsuccess = () => { const t = r.result.transaction('respostas').objectStore('respostas').getAll(); t.onsuccess = () => ok(t.result.sort((a: any, b: any) => String(a.respondida_em ?? '').localeCompare(String(b.respondida_em ?? ''))).pop()) }
+  }))
+}
+
+test('4.2 e atalhos: responda antes de ver, riscar, confiança, letra no teclado, Enter avança e motivo do erro', async ({ page, context }) => {
+  const gh = new GitHubFalso(); await gh.instalar(context)
+  await conectar(page)
+  await page.goto('./#/treino')
+  await page.getByText('Recursos de raciocínio').click()
+  for (const nome of [/Responda antes de ver/, /Elimine/, /certeza, dúvida ou chute/]) {
+    const cb = page.getByRole('checkbox', { name: nome })
+    if (!(await cb.isChecked())) { await cb.click(); await expect(cb).toBeChecked() }
+  }
+  // as opções valem a partir da próxima questão aberta
+  await page.reload()
+  let errou = false
+  for (let i = 0; i < 15 && !errou; i++) {
+    const art = page.locator('article[aria-label^="Questão"]')
+    const rotulo = await art.getAttribute('aria-label')
+    // enunciado primeiro: alternativas escondidas até Enter
+    await expect(page.getByRole('button', { name: 'Já pensei. Mostrar alternativas' })).toBeVisible()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('list', { name: 'Alternativas' })).toBeVisible()
+    await page.getByRole('button', { name: 'Riscar A' }).click()
+    await expect(page.getByRole('button', { name: 'Riscar A' })).toHaveText('↺')
+    await page.getByRole('group', { name: 'Confiança' }).getByRole('button', { name: 'Dúvida' }).click()
+    await page.keyboard.press('B')
+    await expect(page.getByRole('button', { name: /^Próxima/ })).toBeVisible()
+    const r = await ultimaResposta(page)
+    expect(r.confianca).toBe('duvida')
+    expect(r.riscadas.length).toBe(1)
+    await expect(page.getByText('Padrão da banca: literalidade da norma')).toBeVisible()
+    if (await page.getByText('Por que errou? (um toque)').isVisible()) {
+      errou = true
+      await page.getByRole('button', { name: 'Li errado' }).click()
+      await expect.poll(async () => (await ultimaResposta(page)).motivo_erro).toBe('li_errado')
+    } else {
+      await page.keyboard.press('Enter')
+      await expect(art).not.toHaveAttribute('aria-label', rotulo!)
+    }
+  }
+  expect(errou, 'em 15 respostas "B" nenhuma errada').toBe(true)
+})
+
+test('filtro esgotado: avisa e oferece outro assunto ou as repetidas', async ({ page, context }) => {
+  const gh = new GitHubFalso(); await gh.instalar(context)
+  await conectar(page)
+  await page.goto('./#/treinar')
+  await page.getByRole('combobox', { name: 'Disciplina' }).selectOption('auditoria')
+  await expect(page.getByText('8 questões, 8 inéditas.')).toBeVisible()
+  await page.getByRole('button', { name: 'Começar' }).click()
+  for (let i = 0; i < 8; i++) await responderUma(page)
+  await page.reload()
+  await page.getByRole('combobox', { name: 'Disciplina' }).selectOption('auditoria')
+  await expect(page.getByText('8 questões, 0 inéditas.')).toBeVisible()
+  await expect(page.getByText(/Acabaram as inéditas deste filtro/)).toBeVisible()
+  await page.getByRole('button', { name: 'Começar' }).click()
+  await expect(page.getByText(/repetida/i).first()).toBeVisible()
+})

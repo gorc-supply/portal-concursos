@@ -53,6 +53,10 @@ export function QuestaoView(p: Props) {
     setMostrarAlts(!p.opcoes.antesDeVer); setSelecionada(null); setRiscadas(new Set()); setConfianca(null)
     setResposta(null); setVerOutras(false); setVerCompleta(false); setReportando(false); inicio.current = Date.now()
   }, [q.id, p.semente]) // eslint-disable-line react-hooks/exhaustive-deps
+  // as opções vêm do banco do aparelho depois da primeira pintura: aplica "responda antes de ver" enquanto nada foi escolhido
+  useEffect(() => {
+    if (!resposta && !selecionada) setMostrarAlts(!p.opcoes.antesDeVer)
+  }, [p.opcoes.antesDeVer]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { if (resposta) return; const t = setInterval(() => setAgora(Date.now()), 1000); return () => clearInterval(t) }, [resposta])
 
