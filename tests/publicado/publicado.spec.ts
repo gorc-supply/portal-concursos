@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test'
 
 const URL_PORTAL = 'https://gorc-supply.github.io/portal-concursos/'
 const TOKEN = process.env.E2E_GITHUB_TOKEN
-const ROTAS = ['', '#/concursos', '#/treinar', '#/treino', '#/simulado', '#/avaliacoes', '#/caderno', '#/base', '#/conexao', '#/redacao', '#/redacao?aba=temas', '#/redacao?aba=minhas', '#/redacao?aba=evolucao', '#/redacao/repertorio', '#/desempenho', '#/resultados', '#/resultados?concurso=bacen']
+const ROTAS = ['', '#/concursos', '#/treinar', '#/treino', '#/simulado', '#/avaliacoes', '#/caderno', '#/base', '#/conexao', '#/redacao', '#/redacao?aba=temas', '#/redacao?aba=minhas', '#/redacao?aba=evolucao', '#/redacao/repertorio', '#/desempenho', '#/resultados', '#/resultados?concurso=bacen', '#/certo-errado']
 
 test('portal publicado abre e todas as telas recarregam sem erro, no claro e no escuro', async ({ page }) => {
   const erros: string[] = []
@@ -24,8 +24,10 @@ test('portal publicado abre e todas as telas recarregam sem erro, no claro e no 
   }
   await page.emulateMedia({ colorScheme: 'light' })
   await page.goto(URL_PORTAL + '#/concursos')
+  await page.reload()
   await page.screenshot({ path: `test-results/publicado-concursos-${test.info().project.name}.png`, fullPage: true })
   await page.goto(URL_PORTAL)
+  await page.reload()
   await page.screenshot({ path: `test-results/publicado-hoje-${test.info().project.name}.png` })
   expect(erros).toEqual([])
 })

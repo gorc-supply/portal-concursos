@@ -18,6 +18,9 @@ body { @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100; 
 @utility rotulo { @apply block text-sm font-medium text-slate-600 dark:text-slate-400 mb-1; }
 @utility selo { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold; }
 @utility sutil { @apply text-sm text-slate-500 dark:text-slate-400; }
-h1 { @apply text-2xl font-bold; }
-h2 { @apply text-lg font-bold; }
-a { @apply text-acento dark:text-blue-400 underline; }
+/* na camada base, para que btn-primario e companhia (utilities) vençam a cor de link */
+@layer base {
+  h1 { @apply text-2xl font-bold; }
+  h2 { @apply text-lg font-bold; }
+  a { @apply text-acento dark:text-blue-400 underline; }
+}

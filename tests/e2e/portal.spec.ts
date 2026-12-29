@@ -41,6 +41,11 @@ test('abre vazio, conecta, treina além de 20 e recarrega sem 404', async ({ pag
   await conectar(page)
   // o token não vai para a URL nem para o código
   expect(page.url()).not.toContain(TOKEN)
+  // link com cara de botão primário: texto branco, não a cor de link (azul sobre azul)
+  await page.goto('./')
+  const comecar = page.getByRole('link', { name: /questões de hoje$/ }).first()
+  await expect(comecar).toBeVisible()
+  expect(await comecar.evaluate(e => getComputedStyle(e).color)).toBe('rgb(255, 255, 255)')
 
   await page.goto('./#/treino')
   for (let i = 0; i < 21; i++) {
