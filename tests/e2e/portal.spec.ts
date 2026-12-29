@@ -295,6 +295,10 @@ test('4.2 e atalhos: responda antes de ver, riscar, confiança, letra no teclado
     expect(r.confianca).toBe('duvida')
     expect(r.riscadas.length).toBe(1)
     await expect(page.getByText('Padrão da banca: literalidade da norma')).toBeVisible()
+    // marcações recuperadas do PDF: tabela de verdade e sublinhado
+    await expect(art.getByRole('table')).toBeVisible()
+    await expect(art.locator('u', { hasText: 'trecho sublinhado' })).toBeVisible()
+    await semRolagemHorizontal(page)
     if (await page.getByText('Por que errou? (um toque)').isVisible()) {
       errou = true
       await page.getByRole('button', { name: 'Li errado' }).click()
@@ -369,4 +373,23 @@ test('véspera de prova: sem simulado e treino de 15 leves, opcional', async ({ 
   await expect(page.getByText('Véspera da prova DPE-PB: sem simulado hoje. Este bloco tem 15 questões leves, opcionais.')).toBeVisible()
   for (let i = 0; i < 15; i++) await responderUma(page)
   expect(await contarRespostas(page)).toBe(15)
+})
+
+test('texto de apoio com linhas numeradas da prova, recuo de parágrafo e sem rolagem lateral', async ({ page, context }) => {
+  const gh = new GitHubFalso(); await gh.instalar(context)
+  await conectar(page)
+  await page.goto('./#/treinar')
+  await page.getByRole('combobox', { name: 'Disciplina' }).selectOption('raciocinio_logico')
+  await page.getByRole('button', { name: 'Começar' }).click()
+  const lista = page.getByRole('list', { name: 'Texto com linhas numeradas' })
+  for (let i = 0; i < 8; i++) {
+    await expect(page.getByRole('list', { name: 'Alternativas' })).toBeVisible()
+    if (await lista.waitFor({ timeout: 1500 }).then(() => true, () => false)) break
+    await responderUma(page)
+  }
+  await expect(lista).toBeVisible()
+  await expect(lista.getByRole('listitem')).toHaveCount(4)
+  await expect(lista.getByRole('listitem').nth(3)).toContainText('Segundo parágrafo sintético.')
+  await expect(lista.getByText('Linha 4:')).toHaveCount(1)
+  await semRolagemHorizontal(page)
 })

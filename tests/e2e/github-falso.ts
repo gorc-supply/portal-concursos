@@ -16,7 +16,7 @@ export function questoesSinteticas(porDisciplina = 8) {
     qs.push({
       id: `teste-${d}-${i}`, origem: 'oficial', banca: 'TESTE', orgao: 'ÓRGÃO TESTE', cargo: 'CARGO TESTE', ano: 2024, tipo_prova: '1', numero: n,
       formato: 'multipla_5', disciplina: d, assunto: 'assunto_teste', pegadinha: 'literalidade', dificuldade: (n % 5) + 1, texto_apoio_id: n % 10 === 0 ? 'teste-texto1' : null,
-      enunciado: `[TESTE] Enunciado sintético ${n} de ${d}.`, imagens: [],
+      enunciado: `[TESTE] Enunciado sintético ${n} de ${d}, com __trecho sublinhado__.\n| Coluna sintética A | Coluna sintética B | Coluna sintética C | Coluna sintética D |\n| 1.234.567,89 | 2.345.678,90 | 3.456.789,01 | 4.567.890,12 |\nResponda:`, imagens: [],
       alternativas: Object.fromEntries(LETRAS.map(l => [l, `opção ${l} da questão ${n}`])), gabarito: g,
       explicacao: { correta: `Explicação sintética da questão ${n}.`, curta: `Motivo sintético ${n}.`, por_alternativa: Object.fromEntries(LETRAS.filter(l => l !== g).map(l => [l, `erro sintético ${l}`])), base_legal: [] },
       serve_para: ['dpe-pb', 'crc-pe', 'bacen'], embaralhavel: true, status: 'validada',
@@ -35,7 +35,7 @@ export class GitHubFalso {
     for (let i = 0; i < 5; i++) qs.push({ ...qs[i], id: `teste-ce-${i}`, formato: 'certo_errado', embaralhavel: false, enunciado: `[TESTE] Item sintético Certo/Errado ${i}.`,
       alternativas: { C: 'Certo', E: 'Errado' }, gabarito: i % 2 ? 'E' : 'C', explicacao: { correta: `[TESTE] Explicação sintética do item ${i}.`, por_alternativa: {}, base_legal: [] } })
     this.put('base/questoes-TESTE.json', JSON.stringify(qs))
-    this.put('base/textos_apoio-TESTE.json', JSON.stringify([{ id: 'teste-texto1', texto: '[TESTE] Texto de apoio sintético.' }]))
+    this.put('base/textos_apoio-TESTE.json', JSON.stringify([{ id: 'teste-texto1', texto: '[TESTE] Texto de apoio sintético.\nSegundo parágrafo sintético.', linhas: ['\t[TESTE] Texto de apoio', 'sintético.', '', '\tSegundo parágrafo sintético.'] }]))
     this.put('base/indice.json', JSON.stringify({ bancas: { TESTE: { arquivo: 'questoes-TESTE.json', textos: 'textos_apoio-TESTE.json', questoes: qs.length } }, contagem: { validada: qs.length } }))
     this.put('base/repertorios.json', JSON.stringify(['a', 'b', 'c', 'd'].map(x => ({ id: 'rep-teste-' + x, area: 'filosofia', autor: '[TESTE] Autor ' + x, obra: 'Obra ' + x, ideia: '[TESTE] Ideia sintética ' + x, tipo: 'parafrase', citacao: null, capitulo: null, temas: ['teste'], fonte_url: 'https://exemplo.invalid/' + x, fonte_descricao: '[TESTE] Fonte ' + x, conferido_em: '2026-12-28', protegida: false }))))
     this.put('base/calibracao.json', JSON.stringify([{ rubrica: 'enem', n: 10, diferenca_media_absoluta: 50, percentual_da_nota_max: 5, feita_em: '2026-12-28' }]))
