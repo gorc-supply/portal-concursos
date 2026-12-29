@@ -34,6 +34,11 @@ export function Desempenho() {
     g6: g6Tempo(rs), g7: g7Redacoes(redacoes, correcoes), g8: g8Motivos(rs)
   }), [rs, redacoes, correcoes, prefs.questoes_dia])
   const alvo = prefs.alvo_interno_pct
+  // inéditas criadas por IA: estatística separada, fora dos gráficos e da projeção (seção 9.4)
+  const ia = useMemo(() => {
+    const p = rs.filter(r => r.ia && r.primeira && r.contexto !== 'certo_errado')
+    return { n: p.length, acertos: p.filter(r => r.acerto).length }
+  }, [rs])
 
   return (
     <div className="space-y-4">
@@ -156,6 +161,13 @@ export function Desempenho() {
           </BarChart>
         </ResponsiveContainer>
       </Grafico>
+
+      {ia.n > 0 && (
+        <Cartao titulo="Questões inéditas (IA), à parte">
+          <p>{ia.acertos} de {ia.n} certas na primeira tentativa{ia.n >= MIN_RESPOSTAS ? ` (${Math.round(ia.acertos / ia.n * 100)}%)` : ', poucos dados'}.</p>
+          <p className="sutil text-sm mt-1">Não entram nos gráficos acima nem na nota projetada: não são questões de prova.</p>
+        </Cartao>
+      )}
     </div>
   )
 }

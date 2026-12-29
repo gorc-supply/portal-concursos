@@ -34,6 +34,7 @@ export class GitHubFalso {
     const qs = questoesSinteticas()
     for (let i = 0; i < 5; i++) qs.push({ ...qs[i], id: `teste-ce-${i}`, formato: 'certo_errado', embaralhavel: false, enunciado: `[TESTE] Item sintético Certo/Errado ${i}.`,
       alternativas: { C: 'Certo', E: 'Errado' }, gabarito: i % 2 ? 'E' : 'C', explicacao: { correta: `[TESTE] Explicação sintética do item ${i}.`, por_alternativa: {}, base_legal: [] } })
+    for (let i = 0; i < 3; i++) qs.push({ ...qs[i], id: `teste-ia-${i}`, origem: 'ia', banca: 'TESTE', orgao: 'Inédita (IA)', disciplina: 'seguranca_institucional', enunciado: `[TESTE] Questão inédita sintética ${i}.` })
     this.put('base/questoes-TESTE.json', JSON.stringify(qs))
     this.put('base/textos_apoio-TESTE.json', JSON.stringify([{ id: 'teste-texto1', texto: '[TESTE] Texto de apoio sintético.\nSegundo parágrafo sintético.', linhas: ['\t[TESTE] Texto de apoio', 'sintético.', '', '\tSegundo parágrafo sintético.'] }]))
     this.put('base/indice.json', JSON.stringify({ bancas: { TESTE: { arquivo: 'questoes-TESTE.json', textos: 'textos_apoio-TESTE.json', questoes: qs.length } }, contagem: { validada: qs.length } }))

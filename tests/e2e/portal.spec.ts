@@ -400,3 +400,22 @@ test('texto de apoio com linhas numeradas da prova, recuo de parágrafo e sem ro
   await expect(lista.getByText('Linha 4:')).toHaveCount(1)
   await semRolagemHorizontal(page)
 })
+
+test('inédita (IA): selo visível e estatística à parte, fora dos gráficos', async ({ page, context }) => {
+  const gh = new GitHubFalso(); await gh.instalar(context)
+  await conectar(page)
+  await page.goto('./#/treinar')
+  await page.getByRole('combobox', { name: 'Disciplina' }).selectOption('seguranca_institucional')
+  await page.getByRole('button', { name: 'Começar' }).click()
+  const selo = page.getByText('Inédita (IA)', { exact: true })
+  let viu = false
+  for (let i = 0; i < 11 && !viu; i++) {
+    await expect(page.getByRole('list', { name: 'Alternativas' })).toBeVisible()
+    viu = await selo.isVisible()
+    await responderUma(page)
+  }
+  expect(viu).toBe(true)
+  await page.goto('./#/desempenho')
+  await expect(page.getByRole('heading', { name: 'Questões inéditas (IA), à parte' })).toBeVisible()
+  await expect(page.getByText(/^\d+ de [1-3] certas na primeira tentativa, poucos dados\.$/)).toBeVisible()
+})
