@@ -4,12 +4,25 @@ import { RUBRICAS, notaTexto, type Rubrica } from './nota'
 import type { Correcao, Redacao, Repertorio, TemaRedacao } from './tipos'
 
 export interface Modelo {
-  id: string; tipo: string; banca: string; ano?: number | string; tema: string; texto: string
-  nota: number; nota_max: number; comentario_oficial?: string | null; fonte_descricao: string; fonte_url: string
+  id: string; tipo: string; uso?: 'redacao' | 'discursiva'; banca: string; ano?: number | string; tema: string; texto: string
+  nota: number | null; nota_max: number | null; autor?: string | null; cargo?: string | null
+  comentario_oficial?: string | null; fonte_descricao: string; fonte_url: string
 }
 
 export interface Calibracao {
-  rubrica: string; n: number; diferenca_media_absoluta: number; percentual_da_nota_max: number; feita_em: string; observacoes?: string
+  rubrica: string; n: number; diferenca_media_absoluta: number; percentual_da_nota_max: number; feita_em: string
+  observacoes?: string | null; ajustes?: string | null
+}
+
+/** Escolhe as referências do pedido: uma redação nota 1000 do Enem (varia com a redação) e,
+ *  se houver, um espelho oficial de redação da mesma banca. Padrões de questão técnica ficam de fora. */
+export function escolherReferencias(modelos: Modelo[], rubricaId: string, redacaoId: string): { modelo: Modelo | null; espelho: Modelo | null } {
+  const mil = modelos.filter(m => m.tipo === 'enem_1000' && m.nota === 1000).sort((a, b) => a.id.localeCompare(b.id))
+  let h = 0
+  for (const ch of redacaoId) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  const banca = RUBRICAS[rubricaId]?.banca
+  const espelhos = modelos.filter(m => m.tipo === 'padrao_resposta' && m.uso === 'redacao' && m.banca === banca).sort((a, b) => a.id.localeCompare(b.id))
+  return { modelo: mil.length ? mil[h % mil.length] : null, espelho: espelhos.length ? espelhos[h % espelhos.length] : null }
 }
 
 /** Margem de calibração a mostrar ao lado da nota, na escala da rubrica escolhida. */
@@ -72,6 +85,8 @@ export interface DadosPedido {
   repertorio: Repertorio[]
   recentes: string[] // ids de repertório sugeridos nas últimas cinco redações
   modelo?: Modelo | null
+  espelho?: Modelo | null
+  ajusteCalibracao?: string | null
   caracteresPorLinha: number
   linhas: number
 }
@@ -100,9 +115,14 @@ ${ORIENTACAO_BANCA[r.id] ?? ''}
 2. DISTÂNCIA DO NÍVEL MÁXIMO: o que separa o texto de uma redação nota 1000 do Enem ou de nota máxima em concurso, ponto a ponto. Do Enem nota 1000 aproveite: tese clara, projeto de texto, repertório ligado ao argumento, coesão entre parágrafos (a proposta de intervenção completa não é obrigatória em concurso, só se o comando pedir). De concurso de tema geral: recorte, posição crítica, uso dos textos de apoio, progressão. De concurso de tema técnico: resposta a cada item do comando, conceito certo, norma aplicável, exemplo da administração pública.
 ${d.modelo ? `
 Referência de nível máximo, só para calibrar o seu nível de exigência (NÃO reproduza trechos dela como sugestão de texto):
-${d.modelo.tipo === 'enem_1000' ? 'Redação nota 1000 do Enem' : 'Referência de concurso'} — ${d.modelo.fonte_descricao} (${d.modelo.fonte_url}); tema: ${d.modelo.tema}; nota ${d.modelo.nota}/${d.modelo.nota_max}.
+Redação nota ${d.modelo.nota}/${d.modelo.nota_max} do Enem — ${d.modelo.fonte_descricao} (${d.modelo.fonte_url}); tema: ${d.modelo.tema}.
 ${d.modelo.texto}
 ${d.modelo.comentario_oficial ? `Comentário oficial: ${d.modelo.comentario_oficial}` : ''}` : ''}
+${d.espelho ? `
+Espelho oficial de correção de redação da banca (critérios e pontuação; não é texto de candidato) — ${d.espelho.fonte_descricao} (${d.espelho.fonte_url}); ${d.espelho.tema}${d.espelho.nota_max ? `; máximo ${d.espelho.nota_max} pontos` : ''}:
+${d.espelho.texto}` : ''}
+${d.ajusteCalibracao ? `
+Ajuste de calibração (medido comparando correções às cegas com notas oficiais): ${d.ajusteCalibracao}` : ''}
 
 ## O que entregar, nesta ordem
 1. Nota por critério e total, com o motivo de cada desconto e o trecho exato que o causou.

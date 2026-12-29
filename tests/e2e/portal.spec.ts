@@ -229,3 +229,32 @@ test('certo ou errado: treino extra com C e E, fora do mínimo do dia', async ({
   await page.goto('./')
   await expect(page.getByText('Questões hoje: 0')).toBeVisible()
 })
+
+test('redação pela API: liga em Conexão, envia o pedido ao repositório e lê a resposta do Action', async ({ page, context }) => {
+  const gh = new GitHubFalso(); await gh.instalar(context)
+  await conectar(page)
+  await page.getByLabel(/Já guardei a chave/).click()
+  await expect(page.getByLabel(/Já guardei a chave/)).toBeChecked()
+  await page.goto('./#/redacao/escrever?tema=tema-teste')
+  await page.getByPlaceholder(/Escreva aqui/).fill(['[TESTE] Primeiro parágrafo sintético.', '[TESTE] Segundo parágrafo sintético.', '[TESTE] Conclusão sintética.'].join('\n'))
+  await page.getByRole('button', { name: 'Terminei: corrigir' }).click()
+  await expect(page).toHaveURL(/#\/redacao\/r\//)
+  const id = decodeURIComponent(page.url().split('/redacao/r/')[1])
+  await expect(page.getByRole('button', { name: 'Buscar a correção' })).toBeDisabled()
+  await page.getByRole('button', { name: 'Corrigir pela API' }).click()
+  await expect(page.getByText(/^Enviado\./)).toBeVisible()
+  const pendente = JSON.parse(gh.arquivos.get(`redacoes/pendentes/${id}.json`)!)
+  expect(pendente.pedido).toContain('FCC — DPE-PB')
+  expect(pendente.pedido).not.toMatch(/sk-ant|github_pat_|token-de-teste/)
+  await page.getByRole('button', { name: 'Buscar a correção' }).click()
+  await expect(page.getByText(/ainda não chegou/)).toBeVisible()
+  // O Action grava a resposta (aqui simulada) em redacoes/corrigidas/
+  const resposta = {
+    criterios: [{ id: 'recorte', nota: 1.5 }, { id: 'interpretacao', nota: 1 }, { id: 'progressao', nota: 2 }, { id: 'vocabulario', nota: 0.8 }, { id: 'coesao', nota: 1.2 }, { id: 'morfossintaxe', nota: 0.5 }],
+    paragrafos: [], aqui_cabia: [], aqui_cabia_menos_motivo: '[TESTE] texto curto', argumentos_faltantes: [], erros_lingua: [], prioridades: ['p1', 'p2', 'p3'], exercicio: { paragrafo: 1, instrucao: 'reescreva' }
+  }
+  gh.put(`redacoes/corrigidas/${id}.json`, JSON.stringify({ redacao_id: id, pedido_id: pendente.pedido_id, gerado_em: '2027-01-02T10:00:00-03:00', resposta: JSON.stringify(resposta), erro: null }))
+  await page.getByRole('button', { name: 'Buscar a correção' }).click()
+  await expect(page.getByText('nota estimada por IA')).toBeVisible()
+  await expect(page.getByText('7', { exact: true })).toBeVisible()
+})

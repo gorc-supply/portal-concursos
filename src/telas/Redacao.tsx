@@ -4,14 +4,15 @@ import { useMemo, useState } from 'react'
 import { Link, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { db, deviceId, gravar } from '../lib/db'
+import { db, deviceId, gravar, gravarKV } from '../lib/db'
+import { buscarCorrecaoAPI, conectado, enviarParaCorrecaoAPI } from '../lib/sync'
 import { CONFIG } from '../lib/config'
 import { RUBRICAS, rubricaDaBanca } from '../lib/nota'
 import { usePrefs } from '../lib/prefs'
 import { useCorrecoes, useKV, useRedacoes, useRespostas, useSimulados } from '../lib/estado'
 import { agoraISO, dataBR, dataHoraBR, diaRecife, uuid } from '../lib/tempo'
 import {
-  lerCorrecao, lerExercicio, margemCalibracao, montarPedido, montarPedidoExercicio, paragrafos,
+  escolherReferencias, lerCorrecao, lerExercicio, margemCalibracao, montarPedido, montarPedidoExercicio, paragrafos,
   repertorioRecente, ultimaCorrecao, type Calibracao, type Modelo
 } from '../lib/correcao'
 import { meuRepertorio, paraRevisarHoje, pergunta, PREFIXO, type ItemMeuRepertorio } from '../lib/repertorio'
@@ -276,6 +277,9 @@ function PainelCorrigir({ red, tema, jaTem }: { red: Redacao; tema: TemaRedacao;
   const [colado, setColado] = useState('')
   const [copiado, setCopiado] = useState(false)
   const [msg, setMsg] = useState<{ erros: string[]; avisos: string[] } | null>(null)
+  const apiAtiva = useKV<boolean>('correcao_api_ativa', false)
+  const pedidoAPI = useKV<{ pedido_id: string; em: string } | null>('pedido_api:' + red.id, null)
+  const [estadoAPI, setEstadoAPI] = useState<string | null>(null)
   const margem = margemCalibracao(cal, red.rubrica)
   const recentes = repertorioRecente(correcoes, redacoes, red.id)
 
@@ -283,19 +287,41 @@ function PainelCorrigir({ red, tema, jaTem }: { red: Redacao; tema: TemaRedacao;
   if (!margem.liberada) return <Alerta nivel="amarelo">A correção fica bloqueada até a calibração ser baixada (base/calibracao.json). Sincronize na tela <Link to="/conexao">Conexão</Link>.</Alerta>
   if (!repertorio.length) return <Alerta nivel="amarelo">O banco de repertório conferido ainda não foi baixado. Sincronize na tela <Link to="/conexao">Conexão</Link>.</Alerta>
 
+  function pedido() {
+    const { modelo, espelho } = escolherReferencias(modelos, red.rubrica, red.id)
+    const ajusteCalibracao = cal?.find(c => c.rubrica === 'enem')?.ajustes ?? null
+    return montarPedido({ redacao: red, tema, repertorio, recentes, modelo, espelho, ajusteCalibracao, caracteresPorLinha: prefs.caracteres_por_linha, linhas: contarLinhas(red.texto, prefs.caracteres_por_linha) })
+  }
   async function copiar() {
-    const rub = RUBRICAS[red.rubrica]
-    const modelo = modelos.find(m => m.banca === rub.banca && m.tipo !== 'enem_1000') ?? modelos.find(m => m.tipo === 'enem_1000') ?? null
-    const texto = montarPedido({ redacao: red, tema, repertorio, recentes, modelo, caracteresPorLinha: prefs.caracteres_por_linha, linhas: contarLinhas(red.texto, prefs.caracteres_por_linha) })
-    await navigator.clipboard.writeText(texto)
+    await navigator.clipboard.writeText(pedido())
     setCopiado(true); setTimeout(() => setCopiado(false), 2500)
   }
-  async function ler() {
-    const l = lerCorrecao(colado, red, repertorio, recentes)
+  async function pedirAPI() {
+    setEstadoAPI('Enviando…')
+    try {
+      const p = { pedido_id: uuid(), em: agoraISO() }
+      await enviarParaCorrecaoAPI({ id: red.id, redacao_id: red.id, pedido_id: p.pedido_id, rubrica: red.rubrica, criado_em: p.em, pedido: pedido() })
+      await gravarKV('pedido_api:' + red.id, p)
+      setEstadoAPI('Enviado. A correção leva alguns minutos; depois toque em "Buscar a correção".')
+    } catch (e: any) { setEstadoAPI('Não foi possível enviar: ' + (e?.message ?? e)) }
+  }
+  async function buscarAPI() {
+    setEstadoAPI('Buscando…')
+    try {
+      const r = await buscarCorrecaoAPI(red.id)
+      if (!r || r.pedido_id !== pedidoAPI?.pedido_id) { setEstadoAPI('A correção ainda não chegou. Tente de novo em alguns minutos (o andamento aparece em Actions, no repositório privado).'); return }
+      if (r.erro || !r.resposta) { setEstadoAPI(r.erro ?? 'Resposta vazia.'); return }
+      setEstadoAPI(null)
+      await registrar(r.resposta, 'api')
+    } catch (e: any) { setEstadoAPI('Não foi possível buscar: ' + (e?.message ?? e)) }
+  }
+  async function ler() { await registrar(colado, 'copiar_claude') }
+  async function registrar(textoJSON: string, modo: Correcao['modo']) {
+    const l = lerCorrecao(textoJSON, red, repertorio, recentes)
     setMsg({ erros: l.erros, avisos: l.avisos })
     if (!l.correcao) return
     const agora = agoraISO()
-    const c: Correcao = { ...l.correcao, id: uuid(), device: await deviceId(), criado_em: agora, atualizado_em: agora, redacao_id: red.id, modo: 'copiar_claude' }
+    const c: Correcao = { ...l.correcao, id: uuid(), device: await deviceId(), criado_em: agora, atualizado_em: agora, redacao_id: red.id, modo }
     await gravar('correcoes', c)
     if (red.status !== 'corrigida') await gravar('redacoes', { ...red, status: 'corrigida' })
     setColado(''); setAberto(false)
@@ -314,7 +340,17 @@ function PainelCorrigir({ red, tema, jaTem }: { red: Redacao; tema: TemaRedacao;
       <button className="btn-secundario w-full mt-2" disabled={!colado.trim()} onClick={ler}>Ler a correção</button>
       {msg?.erros.map((e, i) => <div key={i} className="mt-2"><Alerta nivel="vermelho">{e}</Alerta></div>)}
       {msg?.avisos.map((e, i) => <div key={i} className="mt-2"><Alerta nivel="amarelo">{e}</Alerta></div>)}
-      <p className="sutil text-xs mt-2">Correção por chave de API: depende da chave em Secrets do repositório privado (ver PENDÊNCIAS); sem ela, este é o modo padrão.</p>
+      {apiAtiva && conectado() && (
+        <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800">
+          <p className="text-sm font-semibold">Ou corrigir pela API</p>
+          <p className="sutil text-xs">O pedido vai para o repositório privado e o Action chama a API com a chave guardada lá. A resposta passa pelas mesmas checagens do modo cópia.</p>
+          <div className="grid sm:grid-cols-2 gap-2 mt-2">
+            <button className="btn-secundario" onClick={pedirAPI}>Corrigir pela API</button>
+            <button className="btn-secundario" disabled={!pedidoAPI} onClick={buscarAPI}>Buscar a correção</button>
+          </div>
+          {estadoAPI && <p className="text-sm mt-2" role="status">{estadoAPI}</p>}
+        </div>
+      )}
     </Cartao>
   )
 }

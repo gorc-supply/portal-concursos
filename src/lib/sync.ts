@@ -178,7 +178,6 @@ export async function puxarHistorico(): Promise<number> {
     for (const { tabela, r } of arq.registros) { await aplicarRegistro(tabela, r); n++ }
     await db.arquivos_remotos.put({ caminho: it.path, sha: it.sha, lido_em: agoraISO() })
   }
-  await puxarCorrecoesAPI(itens.length ? undefined : [])
   return n
 }
 
@@ -252,19 +251,12 @@ export async function enviarParaCorrecaoAPI(pedido: { id: string; [k: string]: a
   await gravarArquivo(caminho, JSON.stringify(pedido, null, 1), atual?.sha ?? null, `redacao para correcao ${pedido.id}`)
 }
 
-/** Lê correções prontas em redacoes/corrigidas/. */
-export async function puxarCorrecoesAPI(_itens?: unknown[]): Promise<any[]> {
-  const itens = (await arvore()).filter(i => i.type === 'blob' && i.path.startsWith('redacoes/corrigidas/') && i.path.endsWith('.json'))
-  const out: any[] = []
-  for (const it of itens) {
-    const cache = await db.arquivos_remotos.get(it.path)
-    if (cache?.sha === it.sha) continue
-    const c = JSON.parse(await lerBlob(it.sha))
-    out.push(c)
-    await gravarKV('correcao_api:' + c.redacao_id, c)
-    await db.arquivos_remotos.put({ caminho: it.path, sha: it.sha, lido_em: agoraISO() })
-  }
-  return out
+export interface RespostaAPI { redacao_id: string; pedido_id: string | null; modelo?: string; gerado_em: string; resposta: string | null; erro: string | null }
+
+/** Lê a resposta do Action para uma redação (redacoes/corrigidas/<id>.json), ou null se ainda não chegou. */
+export async function buscarCorrecaoAPI(redacaoId: string): Promise<RespostaAPI | null> {
+  const a = await lerArquivo(`redacoes/corrigidas/${redacaoId}.json`)
+  return a ? JSON.parse(a.texto) as RespostaAPI : null
 }
 
 /** Salva arquivo enviado pelo Gabriel (PDF de prova, foto) no repositório privado. */

@@ -5,6 +5,7 @@ import { db } from '../lib/db'
 import { baixarBase, conectado, desconectar, salvarToken, sincronizar, testarConexao } from '../lib/sync'
 import { apagarHistorico, baixarArquivo, exportarBackup, importarBackup, validarBackup } from '../lib/backup'
 import { useKV } from '../lib/estado'
+import { gravarKV } from '../lib/db'
 import { usePrefs, salvarPref, type ChavePref } from '../lib/prefs'
 import { lerTema, salvarTema, type Tema } from '../lib/tema'
 import { dataHoraBR, diaRecife } from '../lib/tempo'
@@ -38,6 +39,7 @@ export function Conexao() {
   const sync = useKV<{ ok: boolean; mensagem: string; em: string } | null>('ultimo_sync', null)
   const baseEm = useKV<string | null>('base_baixada_em', null)
   const ultimoBackup = useKV<string | null>('ultimo_backup', null)
+  const apiAtiva = useKV<boolean>('correcao_api_ativa', false)
   const pendentes = useLiveQuery(() => db.pendentes.count(), [], 0)
   const nQuestoes = useLiveQuery(() => db.questoes.count(), [], 0)
   const prefs = usePrefs()
@@ -132,6 +134,20 @@ export function Conexao() {
           </>
         )}
         <Passos />
+      </Cartao>
+
+      <Cartao titulo="Correção de redação por API (opcional)">
+        <p className="text-sm">O padrão é o botão <strong>Copiar para o Claude</strong>, sem custo extra. A correção automática usa a API paga da Anthropic e só funciona depois que a chave é guardada no repositório privado. A chave nunca passa pelo navegador.</p>
+        <ol className="list-decimal pl-5 space-y-1 text-sm mt-2">
+          <li>Crie uma chave em <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noreferrer">platform.claude.com → API keys</a> (a conta da API é separada da assinatura do claude.ai e cobra por uso).</li>
+          <li>No GitHub, abra o repositório <strong>portal-concursos-dados</strong> → Settings → Secrets and variables → Actions → <em>New repository secret</em>.</li>
+          <li>Nome: <code>ANTHROPIC_API_KEY</code>. Valor: a chave. Salve.</li>
+          <li>Marque a opção abaixo. Na tela da redação aparece o botão "Corrigir pela API".</li>
+        </ol>
+        <label className="flex items-center gap-2 min-h-11 mt-2">
+          <input type="checkbox" checked={!!apiAtiva} onChange={e => gravarKV('correcao_api_ativa', e.target.checked)} />
+          <span className="text-sm">Já guardei a chave no repositório privado: mostrar "Corrigir pela API"</span>
+        </label>
       </Cartao>
 
       <Cartao titulo="Backup">

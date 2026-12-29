@@ -1,6 +1,6 @@
 // Testes da correção de redação (T17, T18, T19) e do Meu repertório.
 import { describe, expect, it } from 'vitest'
-import { lerCorrecao, margemCalibracao, montarPedido, repertorioRecente, type Calibracao } from '../src/lib/correcao'
+import { escolherReferencias, lerCorrecao, margemCalibracao, montarPedido, repertorioRecente, type Calibracao, type Modelo } from '../src/lib/correcao'
 import { meuRepertorio, paraRevisarHoje, pergunta, PREFIXO } from '../src/lib/repertorio'
 import type { Correcao, Redacao, Repertorio, Resposta, TemaRedacao } from '../src/lib/tipos'
 
@@ -139,5 +139,25 @@ describe('Meu repertório', () => {
     const rs = [1, 2, 3, 4, 5, 6].map(i => ({ ...red, id: 'r' + i, criado_em: `2027-01-0${i}T10:00:00-03:00` }))
     const cs = rs.map((r, i) => corr('c' + i, r.id, r.criado_em, ['ref-' + 'abcdef'[i]]))
     expect(repertorioRecente(cs, rs).sort()).toEqual(['ref-b', 'ref-c', 'ref-d', 'ref-e', 'ref-f'])
+  })
+})
+
+describe('referências do pedido de correção', () => {
+  const base = { tema: 't', texto: 'x', fonte_descricao: 'f', fonte_url: 'https://www.gov.br/inep' }
+  const modelos: Modelo[] = [
+    { ...base, id: 'inep-1', tipo: 'enem_1000', uso: 'redacao', banca: 'Inep', nota: 1000, nota_max: 1000 },
+    { ...base, id: 'inep-c', tipo: 'enem_comentada', uso: 'redacao', banca: 'Inep', nota: null, nota_max: 1000 },
+    { ...base, id: 'fgv-tec', tipo: 'padrao_resposta', uso: 'discursiva', banca: 'FGV', nota: null, nota_max: 15 },
+    { ...base, id: 'fgv-red', tipo: 'padrao_resposta', uso: 'redacao', banca: 'FGV', nota: null, nota_max: 30 },
+  ]
+  it('usa só redação nota 1000 como nível máximo e só espelho de redação da mesma banca', () => {
+    const r = escolherReferencias(modelos, 'fgv-bacen', 'abc')
+    expect(r.modelo?.id).toBe('inep-1')
+    expect(r.espelho?.id).toBe('fgv-red')
+    expect(escolherReferencias(modelos, 'fcc-dpepb', 'abc').espelho).toBeNull()
+  })
+  it('o pedido não chama de nota 1000 um texto sem nota comprovada', () => {
+    const r = escolherReferencias(modelos.filter(m => m.id !== 'inep-1'), 'enem', 'abc')
+    expect(r.modelo).toBeNull()
   })
 })
