@@ -1,12 +1,13 @@
 // Tela Concursos (seção 3.2 e 2.3): um cartão por prova, participação, taxas e radar.
 import { useState } from 'react'
+import { Circle, CircleDot } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { CONFIG, provaJaPassou, type Concurso, type Campo } from '../lib/config'
+import { CONFIG, inicioProva, provaJaPassou, type Concurso, type Campo } from '../lib/config'
 import { useParticipacoes } from '../lib/estado'
 import { alertasPrazo, inscricaoEncerrada, isencaoAberta, opcoesDisponiveis, perguntarEmCasa, ROTULO_PARTICIPACAO, totalTaxas, type EstadoParticipacao } from '../lib/participacao'
 import { deviceId, gravar } from '../lib/db'
 import { agoraISO, contagem, dataBR, dataHoraBR, uuid } from '../lib/tempo'
-import { Abas, Alerta, Cartao, Selo, brl } from '../componentes/ui'
+import { Abas, Alerta, Cartao, Numero, Selo, brl } from '../componentes/ui'
 import type { Participacao, ParticipacaoRegistro } from '../lib/tipos'
 
 async function registrar(c: Concurso, e: EstadoParticipacao, mudanca: Partial<ParticipacaoRegistro>) {
@@ -32,6 +33,12 @@ function Linha({ nome, campo, children }: { nome: string; campo?: Campo | { font
   )
 }
 
+const SELO_PARTICIPACAO: Record<Participacao, string> = { a_decidir: 'A decidir', presencial: 'Presencial', em_casa: 'Em casa', nao_vou: 'Não vou' }
+
+function Fato({ nome, forte, children }: { nome: string; forte: string; children?: React.ReactNode }) {
+  return <div className="min-w-0"><dt className="sutil">{nome}</dt><dd className="font-semibold leading-snug">{forte}</dd>{children && <dd className="sutil leading-snug">{children}</dd>}</div>
+}
+
 function CartaoConcurso({ c, e }: { c: Concurso; e: EstadoParticipacao }) {
   const agora = new Date()
   const ops = opcoesDisponiveis(c, e, agora)
@@ -42,9 +49,16 @@ function CartaoConcurso({ c, e }: { c: Concurso; e: EstadoParticipacao }) {
   const [verHist, setVerHist] = useState(false)
 
   return (
-    <Cartao className={arquivado ? 'opacity-70' : ''} titulo={<span>{c.sigla} <span className="sutil font-normal">· {c.banca.valor}</span></span>}
-      acao={<Selo cor={e.opcao === 'presencial' ? 'azul' : e.opcao === 'em_casa' ? 'ambar' : 'cinza'}>{ROTULO_PARTICIPACAO[e.opcao]}</Selo>}>
-      <p className="mb-2">{c.cargo.valor}</p>
+    <Cartao className={`flex flex-col ${arquivado ? 'opacity-70' : ''}`} titulo={<span className="text-xl">{c.sigla} <span className="sutil font-normal">· {c.banca.valor}</span></span>}
+      acao={<Selo cor={e.opcao === 'presencial' ? 'azul' : e.opcao === 'em_casa' ? 'ambar' : 'cinza'}>{SELO_PARTICIPACAO[e.opcao]}</Selo>}>
+      <p className="sutil -mt-2">{c.cargo.valor}</p>
+      <p className="text-3xl font-bold tracking-tight mt-3">{brl(c.salario.valor)}</p>
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 my-4 py-4 border-y border-slate-200 dark:border-slate-800">
+        <Fato nome="Prova" forte={passou ? 'já passou' : contagem(inicioProva(c), agora)}>{dataBR(c.prova_data.valor)}, {c.turno.valor}</Fato>
+        <Fato nome="Inscrição até" forte={inscricaoEncerrada(c, agora) ? 'encerrada' : contagem(c.inscricao_fim.valor, agora)}>{dataHoraBR(c.inscricao_fim.valor)}</Fato>
+        <Fato nome="Taxa" forte={brl(c.taxa.valor)}>pagar até {dataBR(c.pagamento_fim.valor.slice(0, 10))}</Fato>
+        <Fato nome="Vagas" forte={String(c.vagas.valor).split(' ')[0]}>{String(c.vagas.valor).split(' ').slice(1).join(' ')}</Fato>
+      </dl>
       {alertas.map((a, i) => <div key={i} className="mb-2"><Alerta nivel={a.nivel}>{a.texto} em {dataHoraBR(a.prazo)} ({contagem(a.prazo, agora)}).</Alerta></div>)}
       {perguntarEmCasa(c, e, agora) && (
         <div className="mb-2"><Alerta nivel="amarelo">
@@ -55,41 +69,13 @@ function CartaoConcurso({ c, e }: { c: Concurso; e: EstadoParticipacao }) {
           </div>
         </Alerta></div>
       )}
-      {c.alertas.map((a, i) => <div key={i} className="mb-2"><Alerta nivel="info">{a}</Alerta></div>)}
-      {!c.caderno_publicado.valor && (
-        <div className="mb-2"><Alerta nivel="amarelo">
-          A banca não publica o caderno de questões. {c.caderno_publicado.texto} Por isso "farei em casa" depende de conseguir uma cópia do caderno (por exemplo, de quem saiu com ele no fim da prova); sem ela, a prova em casa não acontece.
-        </Alerta></div>
-      )}
-
-      <dl className="text-sm">
-        <Linha nome="Inscrição" campo={c.inscricao_fim}>{c.inscricao_fim.texto ?? dataHoraBR(c.inscricao_fim.valor)}</Linha>
-        <Linha nome="Pagamento" campo={c.pagamento_fim}>{c.pagamento_fim.texto ?? dataHoraBR(c.pagamento_fim.valor)}</Linha>
-        <Linha nome="Taxa" campo={c.taxa}>{brl(c.taxa.valor)}</Linha>
-        <Linha nome="Prova" campo={c.prova_data}>{dataBR(c.prova_data.valor)}, {c.turno.valor}{c.prova_data.texto ? ` (${c.prova_data.texto})` : ''}</Linha>
-        <Linha nome="Horário" campo={c.prova_inicio}>{c.prova_inicio.texto ?? c.prova_inicio.valor ?? 'a definir'}</Linha>
-        <Linha nome="Duração" campo={c.duracao_min}>{Math.floor(c.duracao_min.valor / 60)}h{c.duracao_min.valor % 60 ? String(c.duracao_min.valor % 60).padStart(2, '0') : ''}</Linha>
-        <Linha nome="Cidade" campo={c.cidade}>{c.cidade.valor}</Linha>
-        <Linha nome="Salário" campo={c.salario}>{c.salario.texto ?? brl(c.salario.valor)}</Linha>
-        <Linha nome="Vagas" campo={c.vagas}>{c.vagas.valor}</Linha>
-        <Linha nome="Objetiva" campo={{ fonte: c.objetiva.fonte, verificado_em: c.objetiva.verificado_em }}>{c.objetiva.questoes} questões, {c.objetiva.alternativas} alternativas{c.objetiva.desconto_por_erro ? ', com desconto' : ', sem desconto por erro'}</Linha>
-        <Linha nome="Texto" campo={{ fonte: c.texto.fonte, verificado_em: c.texto.verificado_em }}>{c.texto.tipo}, {c.texto.linhas_min} a {c.texto.linhas_max} linhas</Linha>
-        <Linha nome="Recurso" campo={c.prazo_recurso}>{c.prazo_recurso.valor}</Linha>
-      </dl>
-
-      {isen !== 'encerrada' && (
-        <div className="mt-3"><Alerta nivel={isen === 'aberta' ? 'amarelo' : 'info'}>
-          {isen === 'aberta' ? 'Isenção aberta agora. ' : 'Isenção de taxa: '}{c.isencao.texto} <a href={c.isencao.link} target="_blank" rel="noreferrer">Regras</a>
-        </Alerta></div>
-      )}
-
-      <div className="mt-4">
+      <div>
         <div className="rotulo">Participação</div>
         <div className="grid gap-2">
           {ops.map(o => (
             <button key={o} aria-pressed={e.opcao === o} onClick={() => o !== e.opcao && registrar(c, e, { opcao: o as Participacao, nao_compareceu: false })}
-              className={`btn justify-start text-left ${e.opcao === o ? 'bg-acento text-white' : 'bg-slate-100 dark:bg-slate-800'}`}>
-              {e.opcao === o ? '● ' : '○ '}{ROTULO_PARTICIPACAO[o as Participacao]}
+              className={`rounded-lg border min-h-11 px-3 py-2 flex items-center gap-2.5 text-left text-sm font-semibold cursor-pointer transition-colors ${e.opcao === o ? 'border-acento bg-blue-50 text-acento-forte dark:bg-blue-950 dark:text-blue-200' : 'border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600'}`}>
+              {e.opcao === o ? <CircleDot size={18} aria-hidden className="shrink-0" /> : <Circle size={18} aria-hidden className="shrink-0 text-slate-400" />}{ROTULO_PARTICIPACAO[o as Participacao]}
             </button>
           ))}
         </div>
@@ -104,6 +90,38 @@ function CartaoConcurso({ c, e }: { c: Concurso; e: EstadoParticipacao }) {
         </div>
       )}
 
+      <div className="mt-4">
+      {c.alertas.map((a, i) => <div key={i} className="mb-2"><Alerta nivel="info">{a}</Alerta></div>)}
+      {!c.caderno_publicado.valor && (
+        <div className="mb-2"><Alerta nivel="amarelo">
+          A banca não publica o caderno de questões. {c.caderno_publicado.texto} Por isso "farei em casa" depende de conseguir uma cópia do caderno (por exemplo, de quem saiu com ele no fim da prova); sem ela, a prova em casa não acontece.
+        </Alerta></div>
+      )}
+      </div>
+      {isen !== 'encerrada' && (
+        <div className="mb-2"><Alerta nivel={isen === 'aberta' ? 'amarelo' : 'info'}>
+          {isen === 'aberta' ? 'Isenção aberta agora. ' : 'Isenção de taxa: '}{c.isencao.texto} <a href={c.isencao.link} target="_blank" rel="noreferrer">Regras</a>
+        </Alerta></div>
+      )}
+
+      <details className="mb-1">
+        <summary className="cursor-pointer min-h-11 flex items-center font-semibold">Ficha completa do edital</summary>
+      <dl className="text-sm">
+        <Linha nome="Inscrição" campo={c.inscricao_fim}>{c.inscricao_fim.texto ?? dataHoraBR(c.inscricao_fim.valor)}</Linha>
+        <Linha nome="Pagamento" campo={c.pagamento_fim}>{c.pagamento_fim.texto ?? dataHoraBR(c.pagamento_fim.valor)}</Linha>
+        <Linha nome="Taxa" campo={c.taxa}>{brl(c.taxa.valor)}</Linha>
+        <Linha nome="Prova" campo={c.prova_data}>{dataBR(c.prova_data.valor)}, {c.turno.valor}{c.prova_data.texto ? ` (${c.prova_data.texto})` : ''}</Linha>
+        <Linha nome="Horário" campo={c.prova_inicio}>{c.prova_inicio.texto ?? c.prova_inicio.valor ?? 'a definir'}</Linha>
+        <Linha nome="Duração" campo={c.duracao_min}>{Math.floor(c.duracao_min.valor / 60)}h{c.duracao_min.valor % 60 ? String(c.duracao_min.valor % 60).padStart(2, '0') : ''}</Linha>
+        <Linha nome="Cidade" campo={c.cidade}>{c.cidade.valor}</Linha>
+        <Linha nome="Salário" campo={c.salario}>{c.salario.texto ?? brl(c.salario.valor)}</Linha>
+        <Linha nome="Vagas" campo={c.vagas}>{c.vagas.valor}</Linha>
+        <Linha nome="Objetiva" campo={{ fonte: c.objetiva.fonte, verificado_em: c.objetiva.verificado_em }}>{c.objetiva.questoes} questões, {c.objetiva.alternativas} alternativas{c.objetiva.desconto_por_erro ? ', com desconto' : ', sem desconto por erro'}</Linha>
+        <Linha nome="Texto" campo={{ fonte: c.texto.fonte, verificado_em: c.texto.verificado_em }}>{c.texto.tipo}, {c.texto.linhas_min} a {c.texto.linhas_max} linhas</Linha>
+        <Linha nome="Recurso" campo={c.prazo_recurso}>{c.prazo_recurso.valor}</Linha>
+      </dl>
+      </details>
+
       {passou && e.opcao === 'presencial' && e.inscrito && (
         <button className="btn-secundario mt-3 w-full" onClick={() => registrar(c, e, { opcao: 'em_casa', nao_compareceu: true })}>Não compareci: passar para "em casa"</button>
       )}
@@ -113,7 +131,7 @@ function CartaoConcurso({ c, e }: { c: Concurso; e: EstadoParticipacao }) {
         <Link to={`/resultados?concurso=${c.id}`} className="btn-primario no-underline mt-3 w-full">{e.opcao === 'em_casa' ? 'Prova em casa e resultado' : 'Lançar meu resultado'}</Link>
       )}
 
-      <details className="mt-3">
+      <details>
         <summary className="cursor-pointer min-h-11 flex items-center font-semibold">Datas do edital</summary>
         <ul className="text-sm space-y-1">
           {c.datas.map((d, i) => <li key={i}><strong>{dataBR(d.data)}{d.fim ? ` a ${dataBR(d.fim)}` : ''}</strong>: {d.evento} <Fonte campo={{ fonte: d.fonte, verificado_em: null }} /></li>)}
@@ -145,17 +163,15 @@ export function Concursos() {
       {aba === 'provas' ? (
         <>
           <Cartao titulo="Taxas das provas presenciais">
-            <div className="grid grid-cols-3 gap-2 text-center">
-              <div><div className="text-xl font-bold">{brl(tot.total)}</div><div className="sutil">total</div></div>
-              <div><div className="text-xl font-bold">{brl(tot.pago)}</div><div className="sutil">pago</div></div>
-              <div><div className="text-xl font-bold">{brl(tot.falta)}</div><div className="sutil">falta</div></div>
+            <div className="grid grid-cols-3 gap-3 max-w-xl">
+              <Numero valor={brl(tot.total)} rotulo="total" /><Numero valor={brl(tot.pago)} rotulo="pago" /><Numero valor={brl(tot.falta)} rotulo="falta" />
             </div>
             <p className="sutil mt-2">{tot.presenciais.length ? `Soma só as presenciais: ${tot.presenciais.join(', ')}.` : 'Nenhuma prova marcada como "Vou presencial".'} As três juntas dariam {brl(CONFIG.concursos.reduce((s, c) => s + c.taxa.valor, 0))}.</p>
           </Cartao>
-          {ativos.map(c => <CartaoConcurso key={c.id} c={c} e={estados[c.id]} />)}
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 xl:grid-cols-3 items-start">{ativos.map(c => <CartaoConcurso key={c.id} c={c} e={estados[c.id]} />)}</div>
           {arquivados.length > 0 && <>
             <h2>Arquivados</h2>
-            {arquivados.map(c => <CartaoConcurso key={c.id} c={c} e={estados[c.id]} />)}
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 xl:grid-cols-3 items-start">{arquivados.map(c => <CartaoConcurso key={c.id} c={c} e={estados[c.id]} />)}</div>
           </>}
         </>
       ) : (

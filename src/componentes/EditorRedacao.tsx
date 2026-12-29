@@ -137,12 +137,12 @@ export function EditorRedacao(p: Props) {
       </Cartao>
 
       {!p.simulado && !enviada && (
-        <div className={`sutil ${restam < 0 ? 'text-red-700 dark:text-red-400' : ''}`}>⏱ {restam >= 0 ? `Restam ${formatarTempo(Math.round(restam))} dos 60 minutos` : `Passou ${formatarTempo(Math.round(-restam))} dos 60 minutos`}</div>
+        <div className={`sutil ${restam < 0 ? 'text-red-700 dark:text-red-400' : ''}`}>{restam >= 0 ? `Restam ${formatarTempo(Math.round(restam))} dos 60 minutos` : `Passou ${formatarTempo(Math.round(-restam))} dos 60 minutos`}</div>
       )}
 
       <div className="flex gap-2" role="group" aria-label="Modo">
-        <button className={`btn flex-1 ${!red.manuscrita ? 'bg-acento text-white' : 'bg-slate-200 dark:bg-slate-800'}`} disabled={enviada} onClick={() => mudar({ manuscrita: false })}>Digitar</button>
-        <button className={`btn flex-1 ${red.manuscrita ? 'bg-acento text-white' : 'bg-slate-200 dark:bg-slate-800'}`} disabled={enviada} onClick={() => mudar({ manuscrita: true })}>Escrevi à mão</button>
+        <button className={`flex-1 ${!red.manuscrita ? 'btn-opcao-ligada' : 'btn-opcao'}`} disabled={enviada} onClick={() => mudar({ manuscrita: false })}>Digitar</button>
+        <button className={`flex-1 ${red.manuscrita ? 'btn-opcao-ligada' : 'btn-opcao'}`} disabled={enviada} onClick={() => mudar({ manuscrita: true })}>Escrevi à mão</button>
       </div>
       {red.manuscrita && (
         <Cartao>

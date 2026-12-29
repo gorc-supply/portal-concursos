@@ -72,7 +72,7 @@ export function Treinar() {
       <h1>Treinar</h1>
       <p className="sutil">O treino do dia já mistura tudo: <Link to="/treino">começar as questões de hoje</Link>. Aqui você escolhe o recorte.</p>
       <Cartao>
-        <div className="grid sm:grid-cols-2 gap-3">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <label><span className="rotulo">Concurso</span>
             <select className="campo" value={f.concurso ?? ''} onChange={e => mudar('concurso', e.target.value)}>
               <option value="">Todos</option>{CONFIG.concursos.map(c => <option key={c.id} value={c.id}>{c.sigla}</option>)}
@@ -97,19 +97,21 @@ export function Treinar() {
             <select className="campo" value={f.dificuldade ?? ''} onChange={e => mudar('dificuldade', e.target.value ? Number(e.target.value) : '')}>
               <option value="">Todas</option>{[1, 2, 3, 4, 5].map(d => <option key={d} value={d}>{DIFICULDADE[d]}</option>)}
             </select></label>
-          <label className="sm:col-span-2"><span className="rotulo">Pegadinha da banca</span>
+          <label><span className="rotulo">Pegadinha da banca</span>
             <select className="campo" value={f.pegadinha ?? ''} onChange={e => mudar('pegadinha', e.target.value)}>
               <option value="">Qualquer</option>{opcoes.pegadinhas.map(p => <option key={p} value={p}>{ROTULO_PEGADINHA[p] ?? p}</option>)}
             </select></label>
         </div>
-        <div className="grid sm:grid-cols-2 gap-1 mt-3">
+        <div className="flex flex-wrap gap-x-8 gap-y-1 mt-4">
           <label className="flex items-center gap-3 min-h-11"><input type="checkbox" className="size-5" checked={!!f.soErradas} onChange={e => mudar('soErradas', e.target.checked)} /> Só as que errei</label>
           <label className="flex items-center gap-3 min-h-11"><input type="checkbox" className="size-5" checked={!!f.nuncaVi} onChange={e => mudar('nuncaVi', e.target.checked)} /> Nunca vi</label>
-          <label className="flex items-center gap-3 min-h-11 sm:col-span-2"><input type="checkbox" className="size-5" checked={soBancaProva} onChange={e => setSoBancaProva(e.target.checked)} /> Só a banca da minha prova ({[...bancasProva].sort().join(', ')})</label>
+          <label className="flex items-center gap-3 min-h-11"><input type="checkbox" className="size-5" checked={soBancaProva} onChange={e => setSoBancaProva(e.target.checked)} /> Só a banca da minha prova ({[...bancasProva].sort().join(', ')})</label>
         </div>
-        <p className="mt-3">{n} {n === 1 ? 'questão' : 'questões'}, {resultado.ineditas} {resultado.ineditas === 1 ? 'inédita' : 'inéditas'}.</p>
-        {n > 0 && resultado.ineditas === 0 && <div className="mt-2"><Alerta nivel="amarelo">Acabaram as inéditas deste filtro. Escolha outro assunto ou siga com as vistas há mais tempo, marcadas como "repetida".</Alerta></div>}
-        <button className="btn-primario w-full mt-3" disabled={n === 0} onClick={comecar}>Começar</button>
+        <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-lg font-semibold">{n} {n === 1 ? 'questão' : 'questões'}, {resultado.ineditas} {resultado.ineditas === 1 ? 'inédita' : 'inéditas'}.</p>
+        <button className="btn-primario min-h-12 px-10 grow sm:grow-0" disabled={n === 0} onClick={comecar}>Começar</button>
+        </div>
+        {n > 0 && resultado.ineditas === 0 && <div className="mt-3"><Alerta nivel="amarelo">Acabaram as inéditas deste filtro. Escolha outro assunto ou siga com as vistas há mais tempo, marcadas como "repetida".</Alerta></div>}
       </Cartao>
       <OpcoesDoTreino />
     </div>

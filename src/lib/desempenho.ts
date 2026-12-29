@@ -162,11 +162,11 @@ export function g7Redacoes(redacoes: Redacao[], correcoes: Correcao[]) {
 
 // 8. Barras empilhadas: motivo dos erros por semana
 export const MOTIVOS = [
-  { id: 'nao_sabia', nome: 'Não sabia', cor: '#dc2626' },
-  { id: 'confundi', nome: 'Confundi', cor: '#d97706' },
-  { id: 'li_errado', nome: 'Li errado', cor: '#2563eb' },
-  { id: 'faltou_tempo', nome: 'Faltou tempo', cor: '#9333ea' },
-  { id: 'sem_motivo', nome: 'Sem motivo marcado', cor: '#64748b' }
+  { id: 'nao_sabia', nome: 'Não sabia', cor: 'var(--g5)' },
+  { id: 'confundi', nome: 'Confundi', cor: 'var(--g3)' },
+  { id: 'li_errado', nome: 'Li errado', cor: 'var(--g1)' },
+  { id: 'faltou_tempo', nome: 'Faltou tempo', cor: 'var(--g4)' },
+  { id: 'sem_motivo', nome: 'Sem motivo marcado', cor: 'var(--g-mudo)' }
 ]
 export function g8Motivos(rs: Resposta[], hoje = diaRecife(), n = 8) {
   const erros = rs.filter(r => !r.acerto && r.contexto !== 'repertorio')

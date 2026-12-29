@@ -62,8 +62,8 @@ export function TreinoDiario() {
     setInicial(null); setVersao(v => v + 1)
   }
   const filtroBanca = (
-    <label className="flex items-center gap-3 min-h-11">
-      <input type="checkbox" className="size-5" checked={soBanca} onChange={alternarBanca} />
+    <label className="cartao flex items-center gap-3 text-sm">
+      <input type="checkbox" className="size-5 shrink-0" checked={soBanca} onChange={alternarBanca} />
       Só a banca da minha prova{bancas.length ? ` (${bancas.join(', ')})` : ''}
     </label>
   )

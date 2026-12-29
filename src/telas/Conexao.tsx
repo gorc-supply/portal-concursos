@@ -7,7 +7,7 @@ import { apagarHistorico, baixarArquivo, exportarBackup, importarBackup, validar
 import { useKV } from '../lib/estado'
 import { gravarKV } from '../lib/db'
 import { usePrefs, salvarPref, type ChavePref } from '../lib/prefs'
-import { lerTema, salvarTema, type Tema } from '../lib/tema'
+import { useTema, type Tema } from '../lib/tema'
 import { dataHoraBR, diaRecife } from '../lib/tempo'
 import { Alerta, Cartao } from '../componentes/ui'
 
@@ -43,7 +43,7 @@ export function Conexao() {
   const pendentes = useLiveQuery(() => db.pendentes.count(), [], 0)
   const nQuestoes = useLiveQuery(() => db.questoes.count(), [], 0)
   const prefs = usePrefs()
-  const [tema, setTema] = useState<Tema>(lerTema())
+  const { tema, mudar: mudarTema } = useTema()
   const arquivo = useRef<HTMLInputElement>(null)
   const ligado = conectado()
 
@@ -162,7 +162,7 @@ export function Conexao() {
 
       <Cartao titulo="Preferências">
         <label className="block mb-3"><span className="rotulo">Tema</span>
-          <select className="campo" value={tema} onChange={e => { const t = e.target.value as Tema; setTema(t); salvarTema(t) }}>
+          <select className="campo" value={tema} onChange={e => mudarTema(e.target.value as Tema)}>
             <option value="sistema">Igual ao aparelho</option><option value="claro">Claro</option><option value="escuro">Escuro</option>
           </select>
         </label>

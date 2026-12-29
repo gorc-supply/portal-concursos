@@ -1,6 +1,7 @@
 // Uma questão: enunciado, alternativas, resposta e o que aparece depois (seção 4.1 e 4.2).
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { Check, Clock, Flag, Scissors, Undo2, X } from 'lucide-react'
 import { CorpoTextoApoio, Marcado } from './TextoMarcado'
 import { Figuras } from './Figuras'
 import type { Confianca, Letra, MotivoErro, Questao, Resposta, Contexto } from '../lib/tipos'
@@ -119,17 +120,23 @@ export function QuestaoView(p: Props) {
   const decorrido = Math.round((agora - inicio.current) / 1000)
 
   return (
-    <article className="space-y-4" aria-label={`Questão ${q.numero}`}>
-      <div className="flex flex-wrap items-center gap-2 text-xs sutil">
-        <span>{q.banca} · {q.orgao} · {q.cargo} · {q.ano} · Questão {q.numero}</span>
-        <Selo>{nomeDisciplina(q.disciplina)}</Selo>
+    <article className="cartao sm:p-6 space-y-5" aria-label={`Questão ${q.numero}`}>
+      <div className="flex flex-wrap items-center gap-2 pb-4 border-b border-slate-200 dark:border-slate-800">
+        <Selo cor="azul">{nomeDisciplina(q.disciplina)}</Selo>
         {q.origem === 'ia' && <Selo cor="roxo">Inédita (IA)</Selo>}
         {q.origem === 'prova_em_casa' && <Selo cor="ambar">Prova em casa</Selo>}
         {p.repetida && <Selo cor="ambar">repetida</Selo>}
+        {!resposta && (
+          <span className="ml-auto sutil flex items-center gap-1.5 tabular-nums" aria-live="off">
+            <Clock size={16} aria-hidden />{formatarTempo(decorrido)}
+            {p.tempoAlvo != null && <span className={decorrido > p.tempoAlvo ? 'text-amber-700 dark:text-amber-400' : ''}> de {formatarTempo(p.tempoAlvo)}{decorrido > p.tempoAlvo ? ' (passou)' : ''}</span>}
+          </span>
+        )}
+        <span className="sutil basis-full">{q.banca} · {q.orgao} · {q.cargo} · {q.ano} · Questão {q.numero}</span>
       </div>
 
       {texto && (
-        <details className="cartao" open>
+        <details className="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-4 pb-3" open>
           <summary className="cursor-pointer font-semibold min-h-11 flex items-center">Texto de apoio</summary>
           <CorpoTextoApoio texto={texto} />
         </details>
@@ -138,15 +145,8 @@ export function QuestaoView(p: Props) {
       <div className="enunciado"><Marcado texto={q.enunciado} /></div>
       <Figuras imagens={q.imagens} />
 
-      {!resposta && (
-        <div className="flex items-center gap-3 sutil">
-          <span aria-live="off">⏱ {formatarTempo(decorrido)}</span>
-          {p.tempoAlvo != null && <span>Ritmo: alvo de {formatarTempo(p.tempoAlvo)}{decorrido > p.tempoAlvo ? ' (passou)' : ''}</span>}
-        </div>
-      )}
-
       {!mostrarAlts ? (
-        <div className="cartao space-y-3">
+        <div className="space-y-3">
           <p><strong>Responda antes de ver:</strong> pense na resposta sem olhar as alternativas.</p>
           <button className="btn-primario w-full" onClick={() => setMostrarAlts(true)}>Já pensei. Mostrar alternativas</button>
         </div>
@@ -158,26 +158,28 @@ export function QuestaoView(p: Props) {
             const risc = riscadas.has(lt)
             const ehCerta = resposta && lt === telaDaCorreta
             const ehMarcada = resposta && lt === selecionada
-            let cls = 'border-slate-300 dark:border-slate-700'
-            if (!resposta && selecionada === lt) cls = 'border-acento ring-2 ring-acento'
-            if (ehCerta) cls = 'border-green-600 bg-green-50 dark:bg-green-950/40'
-            if (ehMarcada && !ehCerta) cls = 'border-red-600 bg-red-50 dark:bg-red-950/40'
+            const marcada = !resposta && selecionada === lt
+            let cls = resposta ? 'border-transparent' : 'border-slate-200 dark:border-slate-800 cursor-pointer hover:border-slate-400 dark:hover:border-slate-600'
+            let bolha = 'border-slate-400 dark:border-slate-500'
+            if (marcada) { cls = 'border-acento bg-blue-50 dark:bg-blue-950/60 cursor-pointer'; bolha = 'border-acento bg-acento text-white' }
+            if (ehCerta) { cls = 'border-green-600 bg-green-50 dark:bg-green-950/40'; bolha = 'border-green-700 bg-green-700 text-white' }
+            if (ehMarcada && !ehCerta) { cls = 'border-red-600 bg-red-50 dark:bg-red-950/40'; bolha = 'border-red-600 bg-red-600 text-white' }
             return (
               <li key={lt} className="flex gap-2 items-stretch">
                 <button
-                  className={`flex-1 text-left rounded-xl border-2 p-3 min-h-11 flex gap-3 ${cls} ${risc ? 'opacity-50 line-through' : ''}`}
+                  className={`flex-1 min-w-0 text-left rounded-xl border p-3 min-h-13 flex items-start gap-3 transition-colors ${cls} ${risc ? 'opacity-50 line-through' : ''}`}
                   onClick={() => (resposta ? null : setSelecionada(lt))}
                   aria-pressed={selecionada === lt}
                   disabled={!!resposta && false}
                 >
-                  <span className="font-bold w-6 shrink-0">{lt}</span>
-                  <span className="flex-1"><Marcado texto={txt ?? ""} /></span>
-                  {ehCerta && <span className="shrink-0 font-semibold text-green-800 dark:text-green-300">✓ certa</span>}
-                  {ehMarcada && !ehCerta && <span className="shrink-0 font-semibold text-red-800 dark:text-red-300">✗ sua</span>}
+                  <span className={`size-7 shrink-0 rounded-full border-2 grid place-items-center text-sm font-bold ${bolha}`}>{lt}</span>
+                  <span className="flex-1 min-w-0 pt-0.5"><Marcado texto={txt ?? ""} /></span>
+                  {ehCerta && <span className="shrink-0 font-semibold flex items-center gap-1 pt-0.5 text-green-800 dark:text-green-300"><Check size={16} strokeWidth={3} aria-hidden />certa</span>}
+                  {ehMarcada && !ehCerta && <span className="shrink-0 font-semibold flex items-center gap-1 pt-0.5 text-red-800 dark:text-red-300"><X size={16} strokeWidth={3} aria-hidden />sua</span>}
                 </button>
                 {p.opcoes.eliminar && !resposta && (
-                  <button className="btn-secundario px-3" aria-label={`Riscar ${lt}`} title="Riscar"
-                    onClick={() => setRiscadas(s => { const n = new Set(s); n.has(lt) ? n.delete(lt) : n.add(lt); return n })}>{risc ? '↺' : '✂'}</button>
+                  <button className="grid place-items-center w-11 shrink-0 cursor-pointer rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label={`Riscar ${lt}`} aria-pressed={risc} title={risc ? 'Desfazer' : 'Riscar'}
+                    onClick={() => setRiscadas(s => { const n = new Set(s); n.has(lt) ? n.delete(lt) : n.add(lt); return n })}>{risc ? <Undo2 size={18} aria-hidden /> : <Scissors size={18} aria-hidden />}</button>
                 )}
               </li>
             )
@@ -186,22 +188,22 @@ export function QuestaoView(p: Props) {
       )}
 
       {!resposta && mostrarAlts && (
-        <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           {p.opcoes.confianca && (
-            <div className="flex gap-2" role="group" aria-label="Confiança">
+            <div className="flex gap-2 grow sm:grow-0" role="group" aria-label="Confiança">
               {(['certeza', 'duvida', 'chute'] as const).map(c => (
-                <button key={c} className={`btn flex-1 ${confianca === c ? 'bg-acento text-white' : 'bg-slate-200 dark:bg-slate-800'}`} onClick={() => setConfianca(confianca === c ? null : c)}>
+                <button key={c} className={`flex-1 ${confianca === c ? 'btn-opcao-ligada' : 'btn-opcao'}`} onClick={() => setConfianca(confianca === c ? null : c)}>
                   {c === 'certeza' ? 'Certeza' : c === 'duvida' ? 'Dúvida' : 'Chute'}
                 </button>
               ))}
             </div>
           )}
-          <button className="btn-primario w-full" disabled={!selecionada} onClick={() => selecionada && responder(selecionada)}>Responder</button>
+          <button className="btn-primario min-h-12 px-8 grow sm:grow-0 sm:ml-auto" disabled={!selecionada} onClick={() => selecionada && responder(selecionada)}>Responder</button>
         </div>
       )}
 
       {resposta && ex && (
-        <div className="cartao space-y-3" aria-live="polite">
+        <div className={`rounded-xl border-l-4 bg-slate-50 dark:bg-slate-950 p-4 sm:p-5 space-y-3 ${resposta.acerto ? 'border-green-600' : 'border-red-600'}`} aria-live="polite">
           {resposta.acerto ? (
             <>
               <p className="text-lg"><Situacao ok sim="Certa" /> {remap(ex.curta || ex.correta.split('. ')[0])}</p>
@@ -219,9 +221,9 @@ export function QuestaoView(p: Props) {
               {resposta.riscou_certa && <p className="sutil">Você riscou a alternativa certa antes de responder.</p>}
               <div>
                 <p className="rotulo">Por que errou? (um toque)</p>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {MOTIVOS.map(m => (
-                    <button key={m.id} className={`btn ${resposta.motivo_erro === m.id ? 'bg-acento text-white' : 'bg-slate-200 dark:bg-slate-800'}`} onClick={() => marcarMotivo(m.id)}>{m.nome}</button>
+                    <button key={m.id} className={`${resposta.motivo_erro === m.id ? 'btn-opcao-ligada' : 'btn-opcao'}`} onClick={() => marcarMotivo(m.id)}>{m.nome}</button>
                   ))}
                 </div>
               </div>
@@ -239,8 +241,8 @@ export function QuestaoView(p: Props) {
             </ul>
           )}
           <div className="flex flex-wrap gap-2 pt-2">
-            {p.onProxima && <button className="btn-primario flex-1" onClick={p.onProxima}>{p.rotuloProxima ?? 'Próxima'} <span className="sutil text-blue-100 hidden md:inline">(Enter)</span></button>}
-            <button className="btn-secundario" onClick={() => setReportando(r => !r)}>Reportar erro</button>
+            {p.onProxima && <button className="btn-primario min-h-12 px-8 grow sm:grow-0" onClick={p.onProxima}>{p.rotuloProxima ?? 'Próxima'} <span className="sutil text-blue-100 hidden md:inline">(Enter)</span></button>}
+            <button className="btn-texto text-sm sm:ml-auto" onClick={() => setReportando(r => !r)}><Flag size={16} aria-hidden />Reportar erro</button>
           </div>
           {reportando && (
             <div className="space-y-2">

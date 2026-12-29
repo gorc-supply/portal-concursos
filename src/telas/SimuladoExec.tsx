@@ -12,6 +12,7 @@ import { notaFinal } from '../lib/nota'
 import { sincronizar } from '../lib/sync'
 import { agoraISO, formatarTempo, dataHoraBR } from '../lib/tempo'
 import { LETRAS, type Letra, type ProvaEmCasa, type Questao, type Simulado } from '../lib/tipos'
+import { Clock } from 'lucide-react'
 import { Alerta, Cartao, Situacao, pct } from '../componentes/ui'
 import { QuestaoRevisao } from '../componentes/QuestaoRevisao'
 import { EditorRedacao } from '../componentes/EditorRedacao'
@@ -103,36 +104,36 @@ function Prova({ s: s0, qs }: { s: Simulado; qs: Map<string, Questao> }) {
 
   return (
     <div className="space-y-3">
-      <div className="sticky top-0 md:top-0 z-20 -mx-4 px-4 py-2 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+      <div className="sticky top-0 z-20 -mx-4 px-4 md:-mx-8 md:px-8 py-2.5 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
         <div className="flex items-center justify-between gap-2">
-          <span className={`text-xl font-bold tabular-nums ${resta < 600_000 ? 'text-red-700 dark:text-red-400' : ''}`} aria-live="off">⏱ {formatarTempo(Math.max(0, Math.round(resta / 1000)))}</span>
+          <span className={`flex items-center gap-2 text-2xl font-bold tabular-nums ${resta < 600_000 ? 'text-red-700 dark:text-red-400' : ''}`} aria-live="off" data-testid="cronometro"><Clock size={20} aria-hidden />{formatarTempo(Math.max(0, Math.round(resta / 1000)))}</span>
           <span className="sutil">{respondidas}/{s.questoes.length}</span>
           <button className="btn-primario min-h-10" onClick={entregarAgora}>Entregar</button>
         </div>
         <div className="flex gap-1 mt-2" role="tablist">
-          <button role="tab" aria-selected={aba === 'questao'} className={`btn flex-1 min-h-10 ${aba === 'questao' ? 'bg-acento text-white' : 'bg-slate-200 dark:bg-slate-800'}`} onClick={() => { acumular(); setAba('questao'); entrando.current = Date.now() }}>Questão</button>
-          <button role="tab" aria-selected={aba === 'folha'} className={`btn flex-1 min-h-10 ${aba === 'folha' ? 'bg-acento text-white' : 'bg-slate-200 dark:bg-slate-800'}`} onClick={async () => { await salvar({ questoes: acumular() }); setAba('folha') }}>Folha de respostas</button>
-          {s.com_texto && <button role="tab" aria-selected={aba === 'texto'} className={`btn flex-1 min-h-10 ${aba === 'texto' ? 'bg-acento text-white' : 'bg-slate-200 dark:bg-slate-800'}`} onClick={async () => { await salvar({ questoes: acumular() }); setAba('texto') }}>{s.concurso === 'crc-pe' ? 'Discursiva' : 'Redação'}</button>}
+          <button role="tab" aria-selected={aba === 'questao'} className={`flex-1 min-h-10 ${aba === 'questao' ? 'btn-opcao-ligada' : 'btn-opcao'}`} onClick={() => { acumular(); setAba('questao'); entrando.current = Date.now() }}>Questão</button>
+          <button role="tab" aria-selected={aba === 'folha'} className={`flex-1 min-h-10 ${aba === 'folha' ? 'btn-opcao-ligada' : 'btn-opcao'}`} onClick={async () => { await salvar({ questoes: acumular() }); setAba('folha') }}>Folha de respostas</button>
+          {s.com_texto && <button role="tab" aria-selected={aba === 'texto'} className={`flex-1 min-h-10 ${aba === 'texto' ? 'btn-opcao-ligada' : 'btn-opcao'}`} onClick={async () => { await salvar({ questoes: acumular() }); setAba('texto') }}>{s.concurso === 'crc-pe' ? 'Discursiva' : 'Redação'}</button>}
         </div>
       </div>
       {avisos.map(a => <Alerta key={a} nivel={a.startsWith('10') ? 'vermelho' : 'amarelo'}>Faltam {a}. Ao zerar, a prova é entregue sozinha.</Alerta>)}
       <p className="sutil text-sm">{nomeSim(s)}. O cronômetro não pausa: fechar o navegador não para o tempo, e as respostas ficam salvas. Sem gabarito até entregar.</p>
 
       {aba === 'questao' && sq && q && (
-        <article className="space-y-3">
+        <article className="cartao sm:p-6 space-y-5">
           <div className="flex items-center justify-between">
             <span className="font-semibold">Questão {sq.ordem} <span className="sutil font-normal">· {nomeDisciplina(sq.disciplina ?? q.disciplina)}</span></span>
             <label className="flex items-center gap-2 min-h-11"><input type="checkbox" className="size-5" checked={sq.marcada} onChange={() => revisar(idx)} /> Revisar depois</label>
           </div>
-          {texto && <details className="cartao" open><summary className="cursor-pointer font-semibold min-h-11 flex items-center">Texto de apoio</summary><CorpoTextoApoio texto={texto} /></details>}
+          {texto && <details className="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-4 pb-3" open><summary className="cursor-pointer font-semibold min-h-11 flex items-center">Texto de apoio</summary><CorpoTextoApoio texto={texto} /></details>}
           <div className="enunciado"><Marcado texto={q.enunciado} /></div>
           <Figuras imagens={q.imagens} />
           <ol className="space-y-2">
             {LETRAS.filter(l => q.alternativas[l] != null).map(l => (
               <li key={l}>
-                <button className={`w-full text-left rounded-xl border-2 p-3 min-h-11 flex gap-3 ${sq.resposta === l ? 'border-acento ring-2 ring-acento bg-blue-50 dark:bg-blue-950/40' : 'border-slate-300 dark:border-slate-700'}`}
+                <button className={`w-full text-left rounded-xl border p-3 min-h-13 flex items-start gap-3 cursor-pointer transition-colors ${sq.resposta === l ? 'border-acento bg-blue-50 dark:bg-blue-950/60' : 'border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600'}`}
                   aria-pressed={sq.resposta === l} onClick={() => marcar(idx, sq.resposta === l ? null : l)}>
-                  <span className="font-bold w-6 shrink-0">{l}</span><span className="flex-1"><Marcado texto={q.alternativas[l]!} /></span>
+                  <span className={`size-7 shrink-0 rounded-full border-2 grid place-items-center text-sm font-bold ${sq.resposta === l ? 'border-acento bg-acento text-white' : 'border-slate-400 dark:border-slate-500'}`}>{l}</span><span className="flex-1 min-w-0 pt-0.5"><Marcado texto={q.alternativas[l]!} /></span>
                 </button>
               </li>
             ))}

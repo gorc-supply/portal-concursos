@@ -12,14 +12,14 @@ import { nomeDisciplina } from '../lib/config'
 import { g1Semanal, g2Disciplinas, g3Calor, g4Projecao, g5PorDia, g6Tempo, g7Redacoes, g8Motivos, MOTIVOS } from '../lib/desempenho'
 import { Cartao } from '../componentes/ui'
 
-const COR_CONC: Record<string, string> = { 'dpe-pb': '#2563eb', 'crc-pe': '#16a34a', bacen: '#d97706' }
-const CORES = ['#2563eb', '#16a34a', '#d97706', '#9333ea', '#dc2626', '#0891b2']
-const eixo = { fontSize: 11 }
+const COR_CONC: Record<string, string> = { 'dpe-pb': 'var(--g1)', 'crc-pe': 'var(--g2)', bacen: 'var(--g3)' }
+const CORES = ['var(--g1)', 'var(--g2)', 'var(--g3)', 'var(--g4)', 'var(--g5)', 'var(--g6)']
+const eixo = { fontSize: 12, fill: 'var(--g-tinta)' }
 
 function Grafico({ n, titulo, frase, children, altura = 'h-64' }: { n: number; titulo: string; frase: string; children: React.ReactNode; altura?: string }) {
   return (
-    <Cartao titulo={`${n}. ${titulo}`}>
-      <p className="text-sm font-medium mb-2">{frase}</p>
+    <Cartao titulo={`${n}. ${titulo}`} className="min-w-0">
+      <p className="sutil -mt-2 mb-4">{frase}</p>
       <div className={altura} role="img" aria-label={`${titulo}. ${frase}`}>{children}</div>
     </Cartao>
   )
@@ -47,38 +47,38 @@ export function Desempenho() {
   return (
     <div className="space-y-4">
       <h1>Desempenho</h1>
-      <p className="sutil text-sm">Percentuais contam só a primeira tentativa de cada questão, sempre com a quantidade ao lado. Disciplina com menos de {MIN_RESPOSTAS} respostas aparece como "poucos dados". Atingir o mínimo do edital não é ser classificado: a DPE-PB tem 1 vaga. Seu alvo interno é {alvo}% (meta editável em <Link to="/conexao">Conexão</Link>, não é nota de corte).</p>
+      <p className="sutil max-w-3xl">Percentuais contam só a primeira tentativa de cada questão, sempre com a quantidade ao lado. Disciplina com menos de {MIN_RESPOSTAS} respostas aparece como "poucos dados". Atingir o mínimo do edital não é ser classificado: a DPE-PB tem 1 vaga. Seu alvo interno é {alvo}% (meta editável em <Link to="/conexao">Conexão</Link>, não é nota de corte).</p>
 
+      <div className="lg:columns-2 gap-5 *:mb-5 *:break-inside-avoid">
       <Grafico n={1} titulo="Acerto por semana" frase={d.g1.frase}>
         <ResponsiveContainer>
           <LineChart data={d.g1.dados} margin={{ left: -20, right: 8, top: 8 }}>
-            <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+            <CartesianGrid strokeDasharray="0" />
             <XAxis dataKey="semana" tick={eixo} /><YAxis domain={[0, 100]} tick={eixo} unit="%" />
             <Tooltip formatter={(v: any, _n: any, p: any) => [`${v}% (${p.payload.acertos} de ${p.payload.n})`, 'Acerto']} />
-            {d.g1.minimos.map(m => <ReferenceLine key={m.id} y={m.pct} stroke={COR_CONC[m.id]} strokeDasharray="4 4" label={{ value: `mín. ${m.sigla} ${m.pct}%`, fontSize: 10, position: 'insideTopRight', fill: COR_CONC[m.id] }} />)}
-            <ReferenceLine y={alvo} stroke="currentColor" strokeDasharray="2 6" label={{ value: `meta ${alvo}%`, fontSize: 10, position: 'insideBottomRight' }} />
-            <Line dataKey="pct" name="Acerto" stroke="#64748b" strokeWidth={3} connectNulls dot />
+            {[...new Set(d.g1.minimos.map(m => m.pct))].map(v => <ReferenceLine key={v} y={v} stroke="var(--g3)" strokeDasharray="4 4" label={{ value: `mín. ${d.g1.minimos.filter(m => m.pct === v).map(m => m.sigla).join(' e ')} ${v}%`, fontSize: 12, position: 'insideTopLeft' }} />)}
+            <ReferenceLine y={alvo} stroke="currentColor" strokeDasharray="2 6" label={{ value: `meta ${alvo}%`, fontSize: 12, position: 'insideBottomRight' }} />
+            <Line dataKey="pct" name="Acerto" stroke="var(--g1)" strokeWidth={3} connectNulls dot />
           </LineChart>
         </ResponsiveContainer>
       </Grafico>
 
       <Grafico n={2} titulo="Acerto por disciplina" frase={d.g2.frase} altura="">
-        <div style={{ height: Math.max(160, d.g2.dados.length * 34) }}>
+        <div style={{ height: Math.max(160, d.g2.dados.length * 36) }}>
           <ResponsiveContainer>
             <BarChart data={d.g2.dados} layout="vertical" margin={{ left: 0, right: 40 }}>
-              <XAxis type="number" domain={[0, 100]} tick={eixo} unit="%" /><YAxis type="category" dataKey="nome" width={130} tick={{ fontSize: 10 }} />
+              <XAxis type="number" domain={[0, 100]} tick={eixo} unit="%" /><YAxis type="category" dataKey="nome" width={150} tick={{ fontSize: 12, fill: 'var(--g-tinta)' }} />
               <Tooltip formatter={(v: any, _n: any, p: any) => [`${v}% (${p.payload.acertos} de ${p.payload.n})${p.payload.poucos ? ' · poucos dados' : ''}`, 'Acerto']} />
               <ReferenceLine x={alvo} stroke="currentColor" strokeDasharray="2 6" />
-              <Bar dataKey="pct" label={{ position: 'right', fontSize: 10, formatter: (v: any) => `${v}%` } as any}>
-                {d.g2.dados.map(x => <Cell key={x.id} fill={x.poucos ? '#94a3b8' : '#2563eb'} />)}
+              <Bar dataKey="pct" label={{ position: 'right', fontSize: 12, formatter: (v: any) => `${v}%` } as any}>
+                {d.g2.dados.map(x => <Cell key={x.id} fill={x.poucos ? 'var(--g-mudo)' : 'var(--g1)'} />)}
               </Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>
+        {d.g2.dados.some(x => x.poucos) && <p className="sutil text-xs mt-2">Barras cinza: poucos dados (menos de {MIN_RESPOSTAS} respostas): {d.g2.dados.filter(x => x.poucos).map(x => `${x.nome} ${x.acertos}/${x.n}`).join(', ')}.</p>}
       </Grafico>
-      {d.g2.dados.some(x => x.poucos) && <p className="sutil text-xs -mt-3 px-1">Barras cinza: poucos dados (menos de {MIN_RESPOSTAS} respostas): {d.g2.dados.filter(x => x.poucos).map(x => `${x.nome} ${x.acertos}/${x.n}`).join(', ')}.</p>}
-
-      <Cartao titulo="Acerto por banca">
+      <Cartao titulo="Acerto por banca" className="min-w-0">
         {bancas.length ? (
           <>
             <ul className="grid gap-1">
@@ -101,8 +101,8 @@ export function Desempenho() {
         ) : <p className="sutil text-sm">Sem respostas ainda.</p>}
       </Cartao>
 
-      <Cartao titulo="3. Assunto por semana">
-        <p className="text-sm font-medium mb-2">{d.g3.frase}</p>
+      <Cartao titulo="3. Assunto por semana" className="min-w-0">
+        <p className="sutil -mt-2 mb-4">{d.g3.frase}</p>
         {d.g3.linhas.length ? (
           <div className="overflow-x-auto">
             <table className="text-xs border-separate border-spacing-0.5 min-w-full">
@@ -121,7 +121,7 @@ export function Desempenho() {
       <Grafico n={4} titulo="Nota projetada (% do máximo)" frase={d.g4.frase}>
         <ResponsiveContainer>
           <LineChart data={d.g4.dados} margin={{ left: -20, right: 8, top: 8 }}>
-            <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+            <CartesianGrid strokeDasharray="0" />
             <XAxis dataKey="semana" tick={eixo} /><YAxis domain={[0, 100]} tick={eixo} unit="%" />
             <Tooltip formatter={(v: any, n: any, p: any) => [`${v}% (${p.payload[p.dataKey + '_n']} respostas)`, n]} />
             <Legend wrapperStyle={{ fontSize: 11 }} />
@@ -133,11 +133,11 @@ export function Desempenho() {
       <Grafico n={5} titulo="Questões por dia e meta" frase={d.g5.frase}>
         <ResponsiveContainer>
           <BarChart data={d.g5.dados} margin={{ left: -20, right: 8, top: 8 }}>
-            <CartesianGrid strokeDasharray="3 3" opacity={0.3} vertical={false} />
-            <XAxis dataKey="dia" tick={{ fontSize: 9 }} interval={4} /><YAxis tick={eixo} allowDecimals={false} />
+            <CartesianGrid strokeDasharray="0" vertical={false} />
+            <XAxis dataKey="dia" tick={{ fontSize: 11, fill: 'var(--g-tinta)' }} interval={4} /><YAxis tick={eixo} allowDecimals={false} />
             <Tooltip />
-            <ReferenceLine y={prefs.questoes_dia} stroke="#dc2626" strokeDasharray="4 4" label={{ value: `meta ${prefs.questoes_dia}`, fontSize: 10, position: 'insideTopLeft' }} />
-            <Bar dataKey="questoes" name="Questões" fill="#2563eb" />
+            <ReferenceLine y={prefs.questoes_dia} stroke="var(--g5)" strokeDasharray="4 4" label={{ value: `meta ${prefs.questoes_dia}`, fontSize: 12, position: 'insideTopLeft' }} />
+            <Bar dataKey="questoes" name="Questões" fill="var(--g1)" />
           </BarChart>
         </ResponsiveContainer>
       </Grafico>
@@ -145,18 +145,18 @@ export function Desempenho() {
       <Grafico n={6} titulo="Tempo por questão e acerto, por disciplina" frase={d.g6.frase}>
         <ResponsiveContainer>
           <ScatterChart margin={{ left: -10, right: 16, top: 8, bottom: 8 }}>
-            <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+            <CartesianGrid strokeDasharray="0" />
             <XAxis type="number" dataKey="tempo" name="Tempo" unit=" s" tick={eixo} />
             <YAxis type="number" dataKey="pct" name="Acerto" unit="%" domain={[0, 100]} tick={eixo} />
             <ZAxis type="number" dataKey="n" range={[40, 300]} name="Respostas" />
             <Tooltip formatter={(v: any, n: any) => [v, n]} labelFormatter={() => ''} content={({ payload }) => payload?.[0] ? <div className="cartao text-xs p-2">{(payload[0].payload as any).nome}: {(payload[0].payload as any).tempo} s, {(payload[0].payload as any).pct}% ({(payload[0].payload as any).acertos} de {(payload[0].payload as any).n})</div> : null} />
-            <Scatter data={d.g6.dados} fill="#2563eb">{d.g6.dados.map((x, i) => <Cell key={x.id} fill={CORES[i % CORES.length]} />)}</Scatter>
+            <Scatter data={d.g6.dados} fill="var(--g1)">{d.g6.dados.map((x, i) => <Cell key={x.id} fill={CORES[i % CORES.length]} />)}</Scatter>
           </ScatterChart>
         </ResponsiveContainer>
       </Grafico>
 
       <Cartao titulo="7. Nota das redações por critério">
-        <p className="text-sm font-medium mb-2">{d.g7.frase}</p>
+        <p className="sutil -mt-2 mb-4">{d.g7.frase}</p>
         {d.g7.series.map(s => (
           <div key={s.rubrica.id} className="mt-2">
             <p className="sutil text-xs">{s.rubrica.nome} · % do máximo de cada critério</p>
@@ -164,11 +164,11 @@ export function Desempenho() {
               <div className="h-56" role="img" aria-label={`Nota por critério, ${s.rubrica.nome}`}>
                 <ResponsiveContainer>
                   <LineChart data={s.dados} margin={{ left: -20, right: 8, top: 8 }}>
-                    <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                    <CartesianGrid strokeDasharray="0" />
                     <XAxis dataKey="dia" tick={eixo} /><YAxis domain={[0, 100]} tick={eixo} />
-                    <Tooltip /><Legend wrapperStyle={{ fontSize: 10 }} />
+                    <Tooltip /><Legend wrapperStyle={{ fontSize: 12 }} />
                     {s.rubrica.criterios.map((k, i) => <Line key={k.id} dataKey={k.id} name={k.nome.replace(/^.*?: /, '')} stroke={CORES[i % CORES.length]} dot />)}
-                    <Line dataKey="total" name="Total" stroke="#64748b" strokeWidth={3} dot />
+                    <Line dataKey="total" name="Total" stroke="var(--g-tinta)" strokeWidth={3} dot />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
@@ -181,7 +181,7 @@ export function Desempenho() {
       <Grafico n={8} titulo="Motivo dos erros por semana" frase={d.g8.frase}>
         <ResponsiveContainer>
           <BarChart data={d.g8.dados} margin={{ left: -20, right: 8, top: 8 }}>
-            <CartesianGrid strokeDasharray="3 3" opacity={0.3} vertical={false} />
+            <CartesianGrid strokeDasharray="0" vertical={false} />
             <XAxis dataKey="semana" tick={eixo} /><YAxis tick={eixo} allowDecimals={false} />
             <Tooltip /><Legend wrapperStyle={{ fontSize: 11 }} />
             {MOTIVOS.map(m => <Bar key={m.id} dataKey={m.id} name={m.nome} stackId="m" fill={m.cor} />)}
@@ -202,6 +202,7 @@ export function Desempenho() {
           <p className="sutil text-sm mt-1">Não entram nos gráficos acima nem na nota projetada: não são questões de prova.</p>
         </Cartao>
       )}
+      </div>
     </div>
   )
 }

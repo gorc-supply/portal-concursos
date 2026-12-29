@@ -20,7 +20,7 @@ async function contarRespostas(page: Page): Promise<number> {
 }
 
 async function responderUma(page: Page) {
-  const alts = page.getByRole('list', { name: 'Alternativas' }).getByRole('button').filter({ hasNotText: /^[✂↺]$/ })
+  const alts = page.getByRole('list', { name: 'Alternativas' }).getByRole('button').and(page.locator(':not([aria-label^="Riscar"])'))
   await alts.first().click()
   await page.getByRole('button', { name: 'Responder' }).click()
   await page.getByRole('button', { name: /^(Próxima|Carregando)/ }).click()
@@ -94,7 +94,7 @@ test('simulado: fechar e reabrir mantém respostas e tempo, sem gabarito antes d
   await page.getByRole('button', { name: /^C opção C/ }).click()
   await expect(page.getByText(/✓ certa|✗ sua|Não era a/)).toHaveCount(0)
   await expect(page.getByText('2/40')).toBeVisible()
-  const t1 = await page.getByText(/^⏱ /).first().textContent()
+  const t1 = await page.getByTestId('cronometro').textContent()
   await page.waitForTimeout(500) // tempo de a gravação no IndexedDB terminar, como numa pessoa real
   // fecha a aba e abre outra
   await page.close()
@@ -102,7 +102,7 @@ test('simulado: fechar e reabrir mantém respostas e tempo, sem gabarito antes d
   const p2 = await context.newPage()
   await p2.goto(url)
   await expect(p2.getByText('2/40')).toBeVisible()
-  const t2 = await p2.getByText(/^⏱ /).first().textContent()
+  const t2 = await p2.getByTestId('cronometro').textContent()
   expect(t2).not.toBe(t1) // o tempo continuou correndo
   await p2.getByRole('tab', { name: 'Folha de respostas' }).click()
   await expect(p2.getByRole('button', { name: 'Questão 1, A' })).toHaveAttribute('aria-pressed', 'true')
@@ -131,8 +131,8 @@ test('celular e computador no mesmo dia: as duas sessões se juntam', async ({ b
     await p.getByRole('button', { name: 'Sincronizar agora' }).click()
     await expect(p.getByText(/Sincronizado:/).first()).toBeVisible({ timeout: 20_000 })
   }
-  expect(await contarRespostas(pa)).toBe(5)
-  expect(await contarRespostas(pb)).toBe(5)
+  await expect.poll(() => contarRespostas(pa), { timeout: 15_000 }).toBe(5)
+  await expect.poll(() => contarRespostas(pb), { timeout: 15_000 }).toBe(5)
   await a.close(); await b.close()
 })
 
@@ -156,7 +156,7 @@ test('redação: abre pelo menu, escreve, copia o pedido, lê a correção e mos
   await page.goto('./')
   await page.getByRole('link', { name: /Redação/ }).first().click()
   await expect(page.getByRole('heading', { name: 'Redação' })).toBeVisible()
-  await page.getByLabel('Tema').selectOption('tema-teste')
+  await page.getByRole('combobox', { name: 'Tema' }).selectOption('tema-teste')
   await page.getByRole('button', { name: /Começar/ }).click()
   const texto = ['[TESTE] Primeiro parágrafo sintético sobre o tema.', '[TESTE] A lei existe, mas não é cumprida.', '[TESTE] Terceiro parágrafo sintético.', '[TESTE] Conclusão sintética.'].join('\n')
   await page.getByPlaceholder(/Escreva aqui/).fill(texto)
@@ -292,7 +292,7 @@ test('4.2 e atalhos: responda antes de ver, riscar, confiança, letra no teclado
     await page.keyboard.press('Enter')
     await expect(page.getByRole('list', { name: 'Alternativas' })).toBeVisible()
     await page.getByRole('button', { name: 'Riscar A' }).click()
-    await expect(page.getByRole('button', { name: 'Riscar A' })).toHaveText('↺')
+    await expect(page.getByRole('button', { name: 'Riscar A' })).toHaveAttribute('aria-pressed', 'true')
     await page.getByRole('group', { name: 'Confiança' }).getByRole('button', { name: 'Dúvida' }).click()
     const antes = new Set((await todasRespostas(page)).map(x => x.id))
     await page.keyboard.press('B')
@@ -466,4 +466,19 @@ test('qualquer banca: banca na questão, "só a banca da minha prova", figura, a
   const tabela = page.getByRole('table', { name: 'Acerto por disciplina e banca' })
   await expect(tabela.getByRole('columnheader', { name: 'FGV' })).toBeVisible()
   await expect(tabela.getByRole('columnheader', { name: 'TESTE' })).toBeVisible()
+})
+
+test('botão de tema: troca claro e escuro, guarda a escolha e acompanha Preferências', async ({ page, context }) => {
+  const gh = new GitHubFalso(); await gh.instalar(context)
+  const escuro = () => page.evaluate(() => document.documentElement.classList.contains('dark'))
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('./#/conexao')
+  expect(await escuro()).toBe(false)
+  await page.getByRole('button', { name: 'Mudar para o tema escuro' }).click()
+  expect(await escuro()).toBe(true)
+  await expect(page.getByRole('combobox', { name: 'Tema' })).toHaveValue('escuro')
+  await page.reload()
+  expect(await escuro()).toBe(true)
+  await page.getByRole('button', { name: 'Mudar para o tema claro' }).click()
+  expect(await escuro()).toBe(false)
 })

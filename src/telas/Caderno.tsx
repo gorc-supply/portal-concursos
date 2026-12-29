@@ -48,7 +48,7 @@ export function Caderno() {
       <p className="sutil">Questão errada volta em {INTERVALOS.join(', ')} dias. Errou de novo, o ciclo reinicia. Sai do caderno depois de três acertos seguidos em dias diferentes. Na repetição, as alternativas vêm embaralhadas.</p>
 
       <Cartao titulo={`Para hoje: ${hojeL.length}`}>
-        {hojeL.length ? <button className="btn-primario w-full" onClick={() => revisar(hojeL.map(s => s.questao_id))}>Revisar agora</button>
+        {hojeL.length ? <button className="btn-primario min-h-12 px-8 w-full sm:w-auto" onClick={() => revisar(hojeL.map(s => s.questao_id))}>Revisar agora</button>
           : <p className="sutil">Nada vencido hoje. As revisões também entram sozinhas no treino diário (5 por bloco).</p>}
       </Cartao>
 
@@ -59,7 +59,7 @@ export function Caderno() {
       </div>
 
       {caderno.length === 0 && futuras.length === 0 ? <Vazio>O caderno está vazio. Os erros do treino aparecem aqui.</Vazio> : (
-        <>
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 items-start">
           <Cartao titulo="Por disciplina">
             <table className="w-full text-sm"><tbody>
               {[...porDisc].sort((a, b) => b[1] - a[1]).map(([d, n]) => (
@@ -75,7 +75,7 @@ export function Caderno() {
               {futuras.slice(0, 30).map(s => { const q = qs.get(s.questao_id)!; return <li key={s.questao_id}>{dataBR(s.proxima)}: {nomeDisciplina(q.disciplina)}, {q.banca} {q.orgao} {q.ano} q{q.numero}{s.origem === 'chute' ? ' (acerto no chute)' : ''}{!s.no_caderno && s.origem === 'erro' ? ' (manutenção)' : ''}</li> })}
             </ul>
           </Cartao>
-        </>
+        </div>
       )}
 
       <Cartao titulo="Por que você errou">

@@ -19,7 +19,7 @@ export function QuestaoRevisao({ q, numero, marcada, tempo_s, estourou, trocas }
         <strong>{numero}.</strong>
         {marcada == null ? <span className="selo bg-slate-200 dark:bg-slate-800">— em branco</span> : <Situacao ok={acerto} />}
         <span className="sutil">{nomeDisciplina(q.disciplina)}</span>
-        {tempo_s != null && <span className="sutil">⏱ {formatarTempo(tempo_s)}{estourou ? ' (passou do tempo)' : ''}</span>}
+        {tempo_s != null && <span className="sutil">{formatarTempo(tempo_s)}{estourou ? ' (passou do tempo)' : ''}</span>}
         {trocas && trocas.length > 1 && <Selo cor="ambar">trocou {trocas.join(' → ')}</Selo>}
       </summary>
       <div className="mt-3 space-y-3">

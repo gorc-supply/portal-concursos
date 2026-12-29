@@ -1,26 +1,86 @@
 @import "tailwindcss";
+@import "@fontsource-variable/public-sans/wght.css";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Identidade: azul de caneta esferográfica (a cor do gabarito preenchido) e amarelo de marca-texto.
+   Os neutros têm um fundo levemente azulado. Trocar aqui muda o portal inteiro. */
 @theme {
-  --color-acento: #1d4ed8;
-  --color-acento-claro: #3b82f6;
+  --font-sans: "Public Sans Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-acento: #2743c7;
+  --color-acento-forte: #1d33a0;
+  --color-marca: #ffd84d;
+  --color-slate-50: #f4f6fb;
+  --color-slate-100: #e9edf6;
+  --color-slate-200: #dbe1ee;
+  --color-slate-300: #bfc8dc;
+  --color-slate-400: #97a3bf;
+  --color-slate-500: #5f6b89;
+  --color-slate-600: #48536f;
+  --color-slate-700: #333c56;
+  --color-slate-800: #262e45;
+  --color-slate-900: #181f33;
+  --color-slate-950: #0f1424;
+  --color-blue-50: #eef1fe;
+  --color-blue-100: #dfe5fd;
+  --color-blue-200: #c3cdfb;
+  --color-blue-400: #93a6ff;
+  --color-blue-800: #1d33a0;
+  --color-blue-900: #26357f;
+  --color-blue-950: #1d2856;
+}
+
+:root {
+  color-scheme: light;
+  --g-tinta: #5f6b89; --g-grade: #dbe1ee; --g-mudo: #bfc8dc;
+  --g1: #2743c7; --g2: #0f8a6d; --g3: #c26a00; --g4: #8a3fc0; --g5: #cc3340; --g6: #0b84a5;
+}
+.dark {
+  color-scheme: dark;
+  --color-acento: #4a63ea;
+  --color-acento-forte: #3a52d4;
+  --g-tinta: #a3aec8; --g-grade: #2b3550; --g-mudo: #56617f;
+  --g1: #8096ff; --g2: #35b892; --g3: #e79a3c; --g4: #bd86e8; --g5: #f0727c; --g6: #45b6d4;
 }
 
 html { -webkit-text-size-adjust: 100%; }
-body { @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-@utility enunciado { @apply text-lg leading-relaxed whitespace-pre-line; }
-@utility cartao { @apply rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4; }
-@utility btn { @apply inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-xl font-semibold transition active:scale-[.98] disabled:opacity-50 disabled:pointer-events-none; }
-@utility btn-primario { @apply btn bg-acento text-white hover:bg-blue-800; }
-@utility btn-secundario { @apply btn bg-slate-200 text-slate-900 hover:bg-slate-300 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700; }
+body { @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans; }
+
+@utility enunciado { @apply text-lg leading-relaxed whitespace-pre-line; max-width: 72ch; }
+@utility cartao { @apply rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-lg font-semibold cursor-pointer transition-colors disabled:opacity-50 disabled:pointer-events-none; }
+@utility btn-primario { @apply btn bg-acento text-white hover:bg-acento-forte; }
+@utility btn-secundario { @apply btn bg-white text-slate-800 border border-slate-300 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-100 dark:border-slate-700 dark:hover:bg-slate-700; }
 @utility btn-texto { @apply btn bg-transparent text-acento dark:text-blue-400 hover:underline px-2; }
-@utility campo { @apply w-full min-h-11 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-base; }
+/* opção de um toque: ligada = azul da caneta, desligada = contorno */
+@utility btn-opcao { @apply btn border border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800; }
+@utility btn-opcao-ligada { @apply btn border border-acento bg-acento text-white; }
+@utility campo { @apply w-full min-h-11 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 text-base; }
 @utility rotulo { @apply block text-sm font-medium text-slate-600 dark:text-slate-400 mb-1; }
-@utility selo { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold; }
+@utility selo { @apply inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold whitespace-nowrap; }
 @utility sutil { @apply text-sm text-slate-500 dark:text-slate-400; }
+
 /* na camada base, para que btn-primario e companhia (utilities) vençam a cor de link */
 @layer base {
-  h1 { @apply text-2xl font-bold; }
-  h2 { @apply text-lg font-bold; }
-  a { @apply text-acento dark:text-blue-400 underline; }
+  h1 { @apply text-2xl md:text-3xl font-bold tracking-tight; text-wrap: balance; }
+  h2 { @apply text-lg font-bold; text-wrap: balance; }
+  a { @apply text-acento dark:text-blue-400 underline underline-offset-2; }
+  p { text-wrap: pretty; }
+  table { font-variant-numeric: tabular-nums; }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--color-acento); }
+  :focus-visible { outline: 3px solid var(--color-acento); outline-offset: 2px; }
+  /* seções recolhidas: seta igual em todas */
+  summary { @apply rounded-lg flex items-center gap-2 cursor-pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: ""; width: .5em; height: .5em; margin: 0 .2em; flex: none; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .15s; }
+  details[open] > summary::before { transform: rotate(45deg) translate(-.1em, -.1em); }
 }
+
+/* gráficos (Recharts) seguem o tema */
+.recharts-wrapper text, .recharts-wrapper tspan { fill: var(--g-tinta) !important; }
+.recharts-cartesian-axis-line, .recharts-cartesian-axis-tick-line { stroke: var(--g-grade); }
+.recharts-cartesian-grid line { stroke: var(--g-grade); }
+.recharts-default-tooltip { background: var(--color-white) !important; border: 1px solid var(--g-grade) !important; border-radius: 10px; font-size: 13px; }
+.dark .recharts-default-tooltip { background: var(--color-slate-800) !important; }
+.recharts-tooltip-cursor { fill: var(--g-grade); opacity: .45; }
+
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: 0s !important; animation-duration: 0s !important; } }
