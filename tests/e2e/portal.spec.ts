@@ -322,3 +322,51 @@ test('filtro esgotado: avisa e oferece outro assunto ou as repetidas', async ({ 
   await page.getByRole('button', { name: 'Começar' }).click()
   await expect(page.getByText(/repetida/i).first()).toBeVisible()
 })
+
+test('calendário de simulados: edita, tira, acrescenta e se refaz pela participação sem apagar nada', async ({ page, context }) => {
+  const gh = new GitHubFalso(); await gh.instalar(context)
+  await page.clock.setFixedTime(new Date('2026-12-30T12:00:00-03:00'))
+  await page.goto('./#/simulado')
+  const cal = page.getByRole('listitem').filter({ hasText: /^\d\d\/\d\d\/\d{4} e / })
+  const item = (d: string) => page.getByRole('listitem').filter({ hasText: new RegExp('^' + d.replace(/\//g, '\\/') + ' e ') })
+  await expect(item('02/01/2027')).toContainText('DPE-PB')
+  const antes = await cal.count()
+  // editar: troca o concurso do primeiro fim de semana
+  await item('02/01/2027').getByRole('button', { name: 'Editar' }).click()
+  await item('02/01/2027').getByRole('combobox').first().selectOption('crc-pe')
+  await expect(item('02/01/2027')).toContainText('CRC-PE')
+  // tirar do calendário
+  await item('09/01/2027').getByRole('button', { name: 'Editar' }).click()
+  await item('09/01/2027').getByRole('button', { name: 'Tirar do calendário' }).click()
+  await expect(item('09/01/2027')).toHaveCount(0)
+  // acrescentar um sábado livre
+  await page.getByLabel('Acrescentar fim de semana (sábado)').fill('2027-02-27')
+  await page.getByRole('button', { name: 'Acrescentar' }).click()
+  await expect(item('27/02/2027')).toBeVisible()
+  await expect(cal).toHaveCount(antes)
+  // a participação refaz o calendário, e as edições continuam depois de recarregar
+  await page.goto('./#/concursos')
+  const dpe = page.locator('section.cartao').filter({ has: page.getByRole('heading', { name: /^DPE-PB/ }) })
+  await dpe.getByRole('button', { name: /farei em casa/ }).click()
+  await expect(dpe.getByRole('button', { name: /farei em casa/ })).toHaveAttribute('aria-pressed', 'true')
+  await page.goto('./#/simulado')
+  await page.reload()
+  await expect(page.getByText('PROVA DPE-PB (em casa)')).toBeVisible()
+  await expect(item('23/01/2027')).toContainText('em casa')
+  await expect(item('02/01/2027')).toContainText('CRC-PE')
+  await expect(item('09/01/2027')).toHaveCount(0)
+  await expect(item('27/02/2027')).toBeVisible()
+})
+
+test('véspera de prova: sem simulado e treino de 15 leves, opcional', async ({ page, context }) => {
+  const gh = new GitHubFalso(); await gh.instalar(context)
+  await page.clock.setFixedTime(new Date('2027-02-27T09:00:00-03:00')) // véspera da DPE-PB
+  await conectar(page)
+  await page.goto('./#/simulado')
+  await expect(page.getByText('Amanhã é a prova DPE-PB: hoje não tem simulado.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Começar' })).toBeDisabled()
+  await page.goto('./#/treino')
+  await expect(page.getByText('Véspera da prova DPE-PB: sem simulado hoje. Este bloco tem 15 questões leves, opcionais.')).toBeVisible()
+  for (let i = 0; i < 15; i++) await responderUma(page)
+  expect(await contarRespostas(page)).toBe(15)
+})

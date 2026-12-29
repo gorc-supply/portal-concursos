@@ -25,8 +25,8 @@ export function elegivel(q: Questao, ex: Exclusoes, contexto: 'treino' | 'simula
 }
 
 /** Concurso com a prova mais próxima, dando prioridade às presenciais. */
-export function concursoMaisProximo(estados: Record<string, EstadoParticipacao>, agora = new Date()): Concurso | null {
-  const ativos = CONFIG.concursos.filter(c => pesoConcurso(estados[c.id]) > 0 && !provaJaPassou(c, agora))
+export function concursoMaisProximo(estados: Record<string, EstadoParticipacao>, agora = new Date(), pesoEmCasa = CONFIG.metas_padrao.peso_em_casa): Concurso | null {
+  const ativos = CONFIG.concursos.filter(c => pesoConcurso(estados[c.id], pesoEmCasa) > 0 && !provaJaPassou(c, agora))
   const ordem = (l: Concurso[]) => [...l].sort((a, b) => a.prova_data.valor.localeCompare(b.prova_data.valor))
   const pres = ordem(ativos.filter(c => estados[c.id]?.opcao === 'presencial'))
   if (pres.length) return pres[0]
@@ -131,7 +131,7 @@ export function montarBloco(p: ParamsBloco): { itens: ItemBloco[]; avisoEsgotou:
     if (q && elegivel(q, p.ex) && !ja.has(q.id) && pode(q)) { add(q, 'revisao'); nRev++ }
   }
   // 2) 10 do concurso com prova mais próxima
-  const prox = concursoMaisProximo(p.estados, p.agora)
+  const prox = concursoMaisProximo(p.estados, p.agora, p.pesoEmCasa ?? CONFIG.metas_padrao.peso_em_casa)
   if (prox) {
     const discs = new Set(disciplinasDoConcurso(prox))
     const cand = ordenarNovas(ativos.filter(q => q.serve_para.includes(prox.id) && discs.has(q.disciplina)))

@@ -45,7 +45,7 @@ export function TreinoDiario() {
   useEffect(() => {
     bloco(new Set()).then(b => {
       setInicial(b.itens); setAviso(b.aviso); setVesp(b.vesp?.sigla ?? null)
-      const c = concursoMaisProximo(b.k.estados)
+      const c = concursoMaisProximo(b.k.estados, undefined, b.k.pesoEmCasa ?? undefined)
       const pd = porDisciplina(primeiras(b.k.respostas))
       setAlvo(() => (q: Questao) => (c ? tempoAlvo(c, pd.get(q.disciplina) ?? { acertos: 0, n: 0, pct: null }) : null))
     })
